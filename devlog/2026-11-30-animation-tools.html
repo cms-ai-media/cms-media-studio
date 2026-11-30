@@ -1,0 +1,111 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>會動的畫面從哪裡來：動畫與影片生成工具總覽｜開發誌</title>
+<meta name="description" content="黎曼猜想的動畫、旅遊系列的地形地貌，是不是 LTX 做的？大部分不是。這一頁把製作室裡能讓畫面動起來的工具全部列出來：程式逐格畫的示意動畫、LTX 影片模型、Qwen 修圖模型，以及已經裝好但還沒用上的幾個，每一種附上實際成品。">
+<link rel="stylesheet" href="../style.css"></head><body><main>
+<p class="muted">開發誌 · 2026-11-30 · 附錄</p>
+<h1>會動的畫面從哪裡來：動畫與影片生成工具總覽</h1>
+
+<p>頻道主最近問了一個好問題：黎曼猜想那一集有相當多的動畫，《大山大水之旅》裡很多地形地貌的介紹也是動畫——這些是不是都是 LTX 做的？
+先講答案：<strong>大部分不是。</strong>絕大多數的動畫是用程式一格一格畫出來的；LTX 這個影片模型，只負責少數幾段「讓照片動起來」和「古代場景」的鏡頭。
+這一頁把製作室裡所有能讓畫面動起來的工具排在一起，每一種都附上實際的成品。</p>
+
+<h2>一張總表</h2>
+<div class="tablewrap"><table>
+<tr><th>工具</th><th>怎麼動起來</th><th>用在哪裡</th><th>份量</th></tr>
+<tr><td><strong>程式逐格繪製</strong><br><span class="muted">Python＋Pillow，每一集一個小工具包</span></td><td>用程式描述每一格畫面，照旁白的時間出現</td><td>荒漠（8 支）、奧勒岡與華盛頓（8 支）、費米悖論、黎曼猜想（正片九章與短片的圖解幾乎全部）、超強聖嬰</td><td>主力</td></tr>
+<tr><td><strong>網頁圖解＋推拉鏡頭</strong><br><span class="muted">HTML 排版，Chrome 算圖</span></td><td>先看全圖，講到哪裡推到哪裡，其他變暗</td><td>時間線集的圖解、旅行集的章節地圖</td><td>常用</td></tr>
+<tr><td><strong>LTX 2.5</strong><br><span class="muted">影片模型，本機</span></td><td>一張照片 → 一段影片；或頭尾兩張照片 → 補出中間</td><td>奧勒岡與華盛頓（5 段）、黎曼猜想（正片 2 段，短片也用了直式的版本）</td><td>少量點綴</td></tr>
+<tr><td><strong>Qwen-Image-Edit</strong><br><span class="muted">修圖模型，本機</span></td><td>不會動；它負責做出 LTX 需要的「第一張圖」</td><td>黎曼猜想的古代場景</td><td>LTX 的前置</td></tr>
+<tr><td>Wan 2.1 圖生影片</td><td>一張照片 → 一段影片</td><td>已經裝在這台電腦，中文看世界還沒用</td><td>—</td></tr>
+<tr><td>InfiniteTalk、LongCat-Video-Avatar</td><td>一張人像＋一段聲音 → 講話的影片</td><td>姊妹頻道的數位主持人</td><td>—</td></tr>
+</table></div>
+<p>有一件事值得先說：這套環境裡<strong>沒有「只給一句文字就生出影片」的模型</strong>。LTX 一定要有一張起始的圖；
+真的沒有照片時，我們先用修圖模型從一張空白畫布「生」出第一張圖，再交給 LTX。</p>
+
+<h2>一、程式畫的動畫：真正的主力</h2>
+<p>要解釋「為什麼」的段落——火山口湖怎麼來的、雨為什麼下在山的這一邊、聖嬰時太平洋的暖水往哪裡跑、黎曼的零點怎麼找——
+畫面一定要<strong>對</strong>。所以這些都是寫程式畫的：每一集有一個小小的繪圖工具包，逐格畫成 1920×1080、每秒 30 格（先放大兩倍畫，再縮小，邊緣才乾淨），
+每一個步驟對準旁白念到的那一刻，右上角老實寫著「簡化示意，比例不照實」。</p>
+<div class="g2">
+<figure><img src="img/anim-tools/code-mazama.gif" width="480" height="270" loading="lazy" alt="火山口湖怎麼來的示意動畫：火山猛烈噴發，地底的岩漿庫被掏空"><figcaption>奧勒岡集：火山口湖怎麼來的——大約七千七百年前馬札馬火山大噴發，地底的岩漿庫噴空，山頂失去支撐陷下去，留下的大坑就是後來的火山口湖。（2 倍速）</figcaption></figure>
+<figure><img src="img/anim-tools/code-zeta.gif" width="480" height="270" loading="lazy" alt="黎曼猜想的零點示意動畫：左邊的平面上一個點沿著二分之一的線往上走，右邊的結果每次經過正中心就閃一下"><figcaption>黎曼猜想：點沿著「二分之一」那條線往上走，每經過一次正中心就是一個零點，標出 14.13、21.02、25.01……都是算出來的真實數值。（2.5 倍速）</figcaption></figure>
+<figure><img src="img/anim-tools/code-elnino.gif" width="400" height="225" loading="lazy" alt="超強聖嬰的示意動畫：太平洋地圖上，赤道附近的暖水慢慢擴散"><figcaption>製作中的超強聖嬰：太平洋地圖上，赤道的暖水怎麼擴散。（2.5 倍速）</figcaption></figure>
+<figure><img src="img/anim-tools/code-doczoom.gif" width="480" height="270" loading="lazy" alt="文件推近示意：英文文件的一頁，鏡頭推近到重點句，其他變暗，下方出現逐句的中文翻譯"><figcaption>費米悖論：英文文件推近到重點句，其他變暗，逐句疊上忠實的中文翻譯。（2 倍速）</figcaption></figure>
+</div>
+<p>黎曼猜想那一集的動畫——桌上的糖果、1 到 100 的數字格、篩子、因數樹、階梯、波、零點——<strong>全部是這樣畫的</strong>：
+正片九章大約 75 段，加上預告短片，一共一百多段。旅遊系列的地形地貌也是：荒漠集的鹽田、雨影、羚羊谷、馬蹄灣，奧勒岡集的玄武岩海岸、峽谷瀑布、
+冰河時期的大洪水、火山口湖、喀斯開山脈的雨影，都是程式畫的，不是 LTX。</p>
+<p>程式畫的好處是<strong>精準、可以改、每一次重畫都一樣</strong>：頻道主在預覽上留一句「這裡跳得太快」，改一個數字重畫就好；
+缺點是費工，一支二、三十秒的動畫往往要寫好幾百行。這部分的做法在<a href="2026-11-21-animated-diagrams.html">〈自己畫的示意圖與示意動畫〉</a>有更多細節。</p>
+
+<h2>二、LTX：讓照片多活幾秒</h2>
+<p>LTX 2.5 是一個開源的影片模型，我們用的是 220 億參數的蒸餾版，透過 ComfyUI 在家裡的顯示卡上跑。它有兩種用法：</p>
+<ul>
+<li><strong>圖生影片</strong>：給一張照片和一段英文描述，生出幾秒的影片——水流起來、葉子動起來、鏡頭慢慢推進。</li>
+<li><strong>頭尾兩張</strong>：給起始和結束兩張照片，模型補出中間的過程，例如兩張相隔一步拍的照片，變成一段推軌。</li>
+</ul>
+<p>輸出是 1280×704、每秒 25 格，再放大；一段 4 到 7 秒，大約要算 3 到 5 分鐘。它還會順便生一條聲音軌，但多半不能用（見下）。
+這張顯示卡也在跑姊妹頻道的數位主持人，所以 LTX 的工作不直接開跑，而是排進一個「看顯示卡有沒有空才開工」的佇列。頻道主的規矩是：<strong>這些只在本機跑，不用雲端。</strong></p>
+
+<h3>例一：瀑布——失敗與修正</h3>
+<p>奧勒岡集裡一張窄峽谷的瀑布照片。第一次只給起始照片，模型自己決定鏡頭往峽谷裡飛，還多畫了一個水潭和一株前景的植物；
+在提示裡寫「鏡頭固定」也沒用。修法是<strong>頭和尾都放同一張照片</strong>，中間再加一個很輕的關鍵格：構圖被兩端釘住，只剩水在流、蕨類在動。</p>
+<div class="g2">
+<figure><img src="img/anim-tools/ltx-g2-fail.gif" width="400" height="220" loading="lazy" alt="LTX 失敗的版本：鏡頭往峽谷裡飛"><figcaption>只給起始照片：鏡頭自己往峽谷裡飛，畫面被重新編造。</figcaption></figure>
+<figure><img src="img/anim-tools/ltx-g2-anchored.gif" width="400" height="220" loading="lazy" alt="LTX 釘住的版本：構圖不動，只有水在流"><figcaption>頭尾同一張照片：構圖不跑，岩石漂移不到 5 個像素，水穩定地流。</figcaption></figure>
+</div>
+<figure><img src="img/anim-tools/ltx-g2-photo.jpg" width="640" height="352" loading="lazy" alt="原始照片：峽谷裡的瀑布與兩側的蕨類和岩石"><figcaption>起點：頻道主旅行時拍的照片。片子裡的聲音也換成他自己手機錄到的同一座瀑布的水聲。</figcaption></figure>
+
+<h3>例二：湖面</h3>
+<div class="g2">
+<figure><img src="img/anim-tools/ltx-o4-photo.jpg" width="640" height="352" loading="lazy" alt="原始照片：湖邊，樹枝垂到水面，遠處是碼頭與山"><figcaption>原始照片。</figcaption></figure>
+<figure><img src="img/anim-tools/ltx-o4-lake.gif" width="400" height="220" loading="lazy" alt="LTX 生成的湖面：漣漪與反光在動"><figcaption>LTX：漣漪與反光動起來，鏡頭不動。模型給的聲音是一個跟湖無關的低頻嗡聲，片子裡改用免費授權音效庫的湖水聲。</figcaption></figure>
+</div>
+
+<h3>例三：沒有照片的古代場景</h3>
+<p>黎曼猜想講到兩千多年前的埃拉托斯特尼，用正午的影子估算地球大小。這種場景不可能有照片，所以分兩步：
+先用 <strong>Qwen-Image-Edit</strong> 從一張空白畫布「生」出第一張圖（一根竿子、一道影子、一隻拿著蘆葦筆的手，刻意不露臉），
+再交給 LTX 讓它動起來。片子裡只用了前 4 秒。</p>
+<div class="g2">
+<figure><img src="img/anim-tools/qwen-eratosthenes-first.jpg" width="640" height="352" loading="lazy" alt="Qwen 生成的第一張圖：古代石板廣場上的一根木竿和影子，一隻手拿著蘆葦筆指著影子"><figcaption>第一步：修圖模型從空白畫布生出的起始畫面（約 40 秒一張，挑三個種子之一）。</figcaption></figure>
+<figure><img src="img/anim-tools/ltx-p012-eratosthenes.gif" width="400" height="225" loading="lazy" alt="LTX 讓手移動、指著影子的尖端"><figcaption>第二步：LTX 讓手慢慢移動、指向影子的尖端。</figcaption></figure>
+</div>
+
+<h3>LTX 擅長什麼、不擅長什麼</h3>
+<ul>
+<li><strong>擅長</strong>：水、光、葉子、霧——自然景物的小動作。頻道主試過一輪之後的結論是：「LTX 在繪製 natural scenery 方面是比較棒的。」</li>
+<li><strong>要小心</strong>：人（走路的樣子會變年輕、髮型會變，見<a href="2026-11-21-ltx.html">〈讓旅行照片動起來〉</a>）、動物（跳起來的鮭魚身體變形）、招牌上的字（會糊）。</li>
+<li><strong>不能做</strong>：說它就是那個地方的真實樣子。AI 會改動地形，所以這些鏡頭在說明欄註明，上傳時「變造或合成內容」照實勾「是」。</li>
+</ul>
+
+<h2>三、Qwen-Image-Edit：做第一張圖，也修時代錯誤</h2>
+<p>這個模型本來是「改圖」用的：給一張圖和一段指令，它照著改。我們發現，給它一張空白的灰色畫布，它就會照文字生出整張圖——
+這是我們在沒有安裝文字生圖模型的情況下，做出「第一張圖」的方法。它還有一個更重要的用途：<strong>修正時代錯誤</strong>。</p>
+<figure><img src="img/anim-tools/qwen-1854-before-after.jpg" width="750" height="640" loading="lazy" alt="左：生成的 1854 年演講廳，台下的人戴著高帽，牆上有投影幕；右：修正後，高帽與投影幕都拿掉了"><figcaption>黎曼 1854 年在哥廷根的演講。左：第一次生成，台下的紳士都戴著高帽坐在室內，牆上還有投影幕和暖氣片；右：用同一個模型下指令修掉之後、實際交給 LTX 的那一張（老人頭上只留一頂小圓帽）。</figcaption></figure>
+<p>挑場景也有原則：埃拉托斯特尼、歐幾里得、高斯、黎曼相隔兩千年，<strong>不放進同一個畫面</strong>；
+四個人之中，真正有歷史紀錄的「現場」，只有黎曼 1854 年那一場演講，所以才選它來做。</p>
+
+<h2>四、已經在這台電腦上、但中文看世界還沒用的</h2>
+<ul>
+<li><strong>Wan 2.1 圖生影片</strong>（140 億參數，480P）：跟 LTX 是同一類工具，已經裝好。目前 LTX 的效果夠用，還沒拿來比。</li>
+<li><strong>InfiniteTalk</strong>：一張人像加一段聲音，生出嘴型對得上的講話影片。這是姊妹頻道「台海局勢，外面怎麼說？」數位主持人的核心，
+那邊另外用雲端跑過 <strong>LongCat-Video-Avatar</strong> 做對照。過程記錄在姊妹頻道的開發誌：
+<a href="https://cms-ai-media.github.io/strait-views/devlog/2026-11-14-digital-host.html">〈數位主持人〉</a>、
+<a href="https://cms-ai-media.github.io/strait-views/devlog/2026-11-19-real-room.html">〈真的房間，AI 的主持人〉</a>。
+中文看世界的旁白是頻道主本人聲音的合成語音，目前沒有出鏡的主持人，所以用不到。</li>
+</ul>
+
+<h2>五、怎麼選</h2>
+<div class="tablewrap"><table>
+<tr><th>需要的畫面</th><th>用什麼</th></tr>
+<tr><td>解釋一個過程、一組數據、一個概念（一定要對）</td><td>程式畫的示意動畫</td></tr>
+<tr><td>一張大圖或一份文件，要帶觀眾看細節</td><td>網頁圖解＋推拉鏡頭、文件推近＋中文翻譯</td></tr>
+<tr><td>真實的地方，有照片，想讓它「呼吸」幾秒</td><td>LTX，頭尾同一張照片釘住構圖</td></tr>
+<tr><td>沒有任何照片的歷史場景</td><td>Qwen 做第一張圖＋LTX，短短幾秒，註明示意</td></tr>
+<tr><td>其他所有時候</td><td>先找真的：頻道主自己的照片與影片、公有領域與免費授權的實拍</td></tr>
+</table></div>
+<p>排序其實就是頻道的態度：<strong>真實的畫面優先，要「對」的地方自己畫，AI 生成只當點綴，而且一定說清楚。</strong></p>
+
+<p class="muted">本頻道由 AI 協助製作與記錄，選題、判斷與觀點出自頻道主本人。示範的 GIF 經過縮小與加速，畫質低於成片。</p>
+<nav><a href="index.html">回開發誌 Devlog</a><a href="2026-11-21-toolchain.html">← 上一篇</a><a href="../index.html">回首頁 Home</a></nav>
+</main></body></html>
