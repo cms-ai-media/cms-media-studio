@@ -1,0 +1,64 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Caption timing is measured, not estimated｜Devlog</title>
+<meta name="description" content="When caption time was shared out by character count, the original-audio segments were off by as much as 4.5 seconds. After we switched to measuring each character’s timing with speech recognition and loudness, we learned one more thing: when a check reports captions out of sync, first tell whether it is real or a false alarm.">
+<link rel="stylesheet" href="../style.css"></head><body><main>
+<p class="muted">Devlog · 2026-11-21 · Part 6: Captions · <a href="2026-11-21-captions.html" lang="zh-Hant">中文</a></p>
+<h1>Caption timing is measured, not estimated</h1>
+<p class="muted">English translation (2026-12-17) of the Chinese post.</p>
+
+<p>After watching the opening preview of the first episode, the channel owner said: “The captions are sometimes early, sometimes late — they just don’t line up.”</p>
+<p>The reason was simple: at the time, caption timing was <strong>shared out in proportion to the number of characters</strong> — ten seconds of audio and a fifty-character script meant 0.2 seconds per character.
+When we measured it, the narration was all right, off by 0.1 to 0.4 seconds; but <strong>the original-audio segments were off by as much as 4.5 seconds</strong>, because the long pauses the speakers left between sentences had been spread evenly across the text.
+From that day on the rule has been a single sentence: caption timing is measured, not estimated.</p>
+
+<h2>How we measure</h2>
+<ul>
+<li><strong>Narration</strong>: speech recognition (faster-whisper, run on the CPU) is run once on each voice unit to get the timing of each character. The script is already known, so recognition is used only for timing: characters that match become anchors, and the rest are interpolated.</li>
+<li><strong>Original audio</strong>: first measure the timing of each English word, then map the Chinese translation onto the English sentences <strong>sentence by sentence</strong> (when the sentence counts differ, one Chinese sentence can map to two or three English ones); within a sentence, it is split further at the commas. The pauses stay between sentences.</li>
+<li><strong>Display</strong>: a caption appears 0.10 seconds before the sound; after the speaking ends it stays at most another 1.5 seconds; every sentence gets at least enough time to be read (about 0.12 seconds per character), and if it is short of that, it borrows from the sentence before.</li>
+<li><strong>Before rendering the film</strong>: the chapter’s narration-only track is <strong>measured again, independently</strong>; a caption more than 0.3 seconds later than the sound, or more than 0.6 seconds earlier, is listed as a problem.</li>
+</ul>
+
+<h2>Recognition puts characters in the wrong place</h2>
+<svg class="diagram" viewBox="0 0 700 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Speech recognition marks the first character after a pause as coming before the pause; loudness is used to find where the sound really starts">
+<g font-size="14" fill="var(--ink)">
+<text x="10" y="22" class="cap">Loudness</text>
+<rect x="60" y="34" width="230" height="40" rx="4" fill="var(--muted)" fill-opacity="0.35"/>
+<rect x="400" y="34" width="280" height="40" rx="4" fill="var(--muted)" fill-opacity="0.35"/>
+<text x="175" y="59" text-anchor="middle">…the previous sentence ends</text>
+<text x="345" y="59" text-anchor="middle" class="cap">0.5 s pause</text>
+<text x="540" y="59" text-anchor="middle">next sentence begins</text>
+<text x="10" y="110" class="cap">Recognition</text>
+<rect x="262" y="94" width="58" height="26" rx="4" fill="var(--hl)" fill-opacity="0.85"/><text x="291" y="112" text-anchor="middle" fill="#fff" font-size="11">1st char</text>
+<line x1="320" y1="107" x2="396" y2="107" stroke="var(--hl)" stroke-dasharray="4 3"/>
+<text x="10" y="160" class="cap">Corrected</text>
+<rect x="400" y="144" width="58" height="26" rx="4" fill="var(--accent)" fill-opacity="0.9"/><text x="429" y="162" text-anchor="middle" fill="#fff" font-size="11">1st char</text>
+<line x1="400" y1="80" x2="400" y2="186" stroke="var(--accent)" stroke-width="1.5"/>
+<text x="408" y="194" class="cap" style="font-size:12px">−30 dB threshold: the sound’s real start</text>
+</g></svg>
+<p>Speech recognition has a habit: <strong>the first character after a pause is often marked before the pause</strong>, hanging on the tail of the previous sentence. The caption then changes page before the previous sentence has finished.
+The fix is not to trust recognition completely and to go back to the loudness: from the marked position, search forward for where the sound really starts. The threshold was measured too — the lingering sound at the end of a character is about −33 dB,
+so the threshold is set at −30 dB, so that the lingering sound isn’t mistaken for speech still going on.</p>
+
+<h2>First tell real from false, then decide what to do</h2>
+<p>The finer the measurement, the more “out of sync” reports the check produces. In the second episode, three of the nine chapters were flagged, and the owner asked what to do. We checked the sentences against the loudness one by one. The result:
+<strong>of four sentences, two were real and two were false alarms.</strong> This later became a fixed order — don’t re-render straight away, don’t dismiss it as a false alarm straight away; first tell real from false.</p>
+<p>What the false alarms looked like is worth writing down:</p>
+<ul>
+<li>「水越來越少。河馬卻越來越多。」 (“Less and less water. Yet more and more hippos.”) Both sentences contain the same words, 越來越 (“increasingly”); recognition missed the first sentence, the second was matched to the first one’s time, and it was reported as <strong>1.31 seconds late</strong> when it was actually <strong>0.09 seconds early</strong>.</li>
+<li>Recognition with the script given as a prompt is usually the most accurate, but now and then it skips the whole first sentence — the model thinks that sentence has already been written. Now, after recognition, we first check whether the script has “five or more consecutive characters unmatched”; if it does, recognition is run again a different way, and we pick the most complete match.</li>
+<li>A caption fell right in the middle of a pause, so the “before the pause” and “after the pause” candidate times were about equally far away; the check picked the wrong side and reported 0.37 seconds early as 0.33 seconds late. For this kind, simply re-voicing that one sentence, replacing the breathy sound at its start, is enough to pass.</li>
+</ul>
+<p>For this we built two small tools: one doesn’t rely on recognition at all and simply lines up “voice starts / voice stops” next to the times the captions appear, for a person to look at (the times recognition gives can be wrong; loudness can’t);
+the other corrects the start time of a single word in the cache, and requires the original value and the reason to be attached, with the original file kept. The finished-film measurement also gained a “second chance”: for a sentence judged out of sync,
+it finds from the loudness where the voice starts again nearby, runs recognition on just those three seconds, and confirms that what is spoken at the start is that caption’s sentence; only when both hold is the verdict changed.</p>
+
+<h2>Frame grabs can’t show sync</h2>
+<p>There was one more pitfall, not about timing but still about captions: one caption wrapped onto two lines in the finished film, and the pre-render check didn’t catch it. The cause was two errors stacked together —
+when computing line width, the dash “—” and the ellipsis “…” were counted as half-width (half the width of a Chinese character); and the method for detecting line wraps always returned just one box for that kind of layout element. Only after switching to measuring the box of “each character” directly could it be caught.</p>
+<p>The sentence these episodes left behind, written into the pitfalls table of the development handbook: <strong>frame grabs only show whether the text is there, not whether it lines up with the sound.</strong> Sync has to be measured —
+and of a measured result, too, first ask: “Is this real?”</p>
+
+<p class="muted">This channel is produced and documented with AI assistance; topics, judgement and opinions are the channel owner’s own. No credentials or keys appear on this page.</p>
+<nav><a href="index-en.html">Devlog index</a><a href="2026-11-21-english-names-en.html">← Previous</a><a href="2026-11-21-mobile-en.html">Next →</a><a href="../index-en.html">Home</a></nav>
+</main></body></html>

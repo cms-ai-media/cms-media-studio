@@ -1,0 +1,52 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Diagrams and explanatory animation we draw ourselves｜Devlog</title>
+<meta name="description" content="How salt flats form, the rain-shadow effect, the curves of Antelope Canyon, the great bend of Horseshoe Bend — for these “understand the scenery” segments, the pictures aren’t generated: they are explanatory animations drawn frame by frame in code and timed to the beats of the narration.">
+<link rel="stylesheet" href="../style.css"></head><body><main>
+<p class="muted">Devlog · 2026-11-21 · Part 9: Diagrams and animation · <a href="2026-11-21-animated-diagrams.html" lang="zh-Hant">中文</a></p>
+<h1>Diagrams and explanatory animation we draw ourselves</h1>
+<p class="muted">English translation (2026-12-17) of the Chinese post.</p>
+
+<p>The slogan of the <em>Great Mountains, Great Waters</em> travel series is “See the scenery — and understand it.” (看見風景，也看懂風景。) “Seeing” comes from real footage; “understanding” needs something more —
+how did the polygons on the salt flats come about? Why is one side of the mountains forest and the other side desert? The soft curves of Antelope Canyon — what wore hard sandstone into that shape?
+Real footage can’t film the answers to these questions, and generated video can’t be guaranteed to be correct. So the pictures for these segments are <strong>drawn by us, in code</strong>.</p>
+
+<h2>Step one: diagrams with push-in and pull-out camera moves</h2>
+<p>It started with the fourth episode, one that traces how an event unfolded. The owner looked at the mock-ups and made a few very specific requests: use one clear timeline to tell the origins, the development and the reflection;
+for the densest few days, count in “hour N” rather than dates; busy diagrams need push-in and pull-out camera moves — <strong>show the whole picture first, push in on whatever the narration reaches, and dim the rest</strong>;
+the background of a diagram shouldn’t be grey-black (too monotonous), but a blurred, dark duotone photo — in steel blue, because the channel’s accent colour is red.</p>
+<p>So each diagram became a web page: laid out in the channel’s fonts and colours, with a settings file beside it saying “in this segment, look at these positions, in this order”.
+When the engine renders, the first position is in place from the start of the segment and the rest share the remaining time equally; each change pushes across in about one second, with the highlighting and dimming cross-fading; if the next segment uses the same diagram, it picks up from the last position of the segment before.
+The travel episodes’ chapter maps later used the same system: one map, and each chapter just moves to a different “viewing position”.</p>
+
+<h2>Step two: explanatory animation drawn frame by frame</h2>
+<p>The desert episode needed more than push-ins: it needed <strong>processes</strong> — an ancient lake evaporating and leaving salt behind, layer by layer; moist air lifted by the mountains, raining, and drying out once it has crossed them;
+floods surging into cracks in the rock again and again. In the end this episode had eight explanatory animations: the salt flats, the rain-shadow effect, the potholes of Fossil Falls, the boulders of Joshua Tree National Park, the curves of Antelope Canyon,
+floods in slot canyons, why rivers bend, and the entrenched meander of Horseshoe Bend.</p>
+<figure><img src="img/anim-rain-shadow-9.jpg" width="1440" height="810" loading="lazy" alt="Nine-frame contact sheet of the rain-shadow animation: moist Pacific air rises up the western slope of the Sierra Nevada, dropping rain and snow, dries out after crossing the crest, and the valleys to the east become a rain-shadow zone"><figcaption>Nine-frame contact sheet of the “rain shadow” animation (20.6 seconds). Looking at a nine-frame sheet like this on his tablet, the owner can review the steps of the whole animation first.</figcaption></figure>
+
+<p>These animations are drawn frame by frame in Python with a small shared drawing toolkit, at 1920×1080 and 30 frames per second. All of them keep to the same look:</p>
+<ul>
+<li>Flat-colour cross-sections, gradient skies, white text with a dark outline; the title at the top right, with a line of small text under it: <strong>“simplified illustration, not to scale”</strong> — an honest statement that this is an illustration, not a survey drawing.</li>
+<li>Clear space follows the episode’s template: there is a bookmark at the top left and captions at the bottom, so text and key points go to the right of the bookmark and above the captions.</li>
+<li>Every step is <strong>timed to a beat of the narration</strong>. The Antelope Canyon animation is 38.4 seconds long, in five steps that appear at 0, 10.2, 17.1, 23.6 and 30.9 seconds into the narration — when the narration says “the floodwater concentrates into the cracks”, the water on screen rushes in at that very moment.</li>
+</ul>
+<figure><img src="img/anim-antelope-9.jpg" width="1440" height="810" loading="lazy" alt="Nine-frame contact sheet of the Antelope Canyon animation: sand grains pile up into sandstone, cracks appear, floods surge into the cracks and wear out a slot canyon with curved walls"><figcaption>“How Antelope Canyon got its curves”: sand grains are compacted into sandstone and cracks appear; flash floods from rainstorms wear the cracks, again and again, into a slot canyon, and the flowing water carves curved surfaces along the grain of the rock.</figcaption></figure>
+
+<h2>Why not AI generation</h2>
+<p>For a 20–30-second animation, writing the code is far more work than typing a prompt. But what these segments need is to be <strong>right</strong>: the rain has to fall on the windward side;
+at a river bend, the outer bank is scoured and a sandbar builds up on the inner side. Generated video looks beautiful, but it improvises freely in exactly these places, and viewers have no way to tell.
+The owner settled this as early as the fourth episode: diagrams must be real charts in the channel’s fonts and colours, not pictures drawn by AI. The explanatory animations continue that rule, and the video description states, “Explanatory animations drawn by this channel.”</p>
+
+<h2>A pitfall we hit</h2>
+<p>In the salt-flats animation, the text was supposed to fade in slowly, but instead it “jumped” in. The cause was the canvas format: drawing something semi-transparent onto a base image that has transparency replaces the pixels outright,
+and once that is converted to an ordinary image it becomes opaque. Drawing on an opaque base and compositing each layer on top separately made the fades work. This went into the comment at the very top of the toolkit, and the seven animations after it didn’t repeat the mistake.</p>
+
+<h2>Nine frames first, then the whole animation</h2>
+<p>When each animation is finished, a nine-frame contact sheet is made first and uploaded to the console together with the video. The owner looks at the nine frames on his tablet first — are the steps right, is the text readable —
+and if he has comments, he leaves timecoded notes on the video. The animation itself is a separate file, placed into the picture for that stretch of narration; changing an animation doesn’t require re-voicing, only re-rendering that chapter.</p>
+<p class="muted">Added 2026-11-30: the same approach was later used for the landform animations in the Oregon episode, the Fermi Paradox, the Riemann Hypothesis (more than a hundred segments) and Super El Niño.
+How the work is divided between this and the LTX video model is covered in the appendix <a href="2026-11-30-animation-tools-en.html">“Where the moving pictures come from”</a>.</p>
+
+<p class="muted">This channel is produced and documented with AI assistance; topics, judgement and opinions are the channel owner’s own. No credentials or keys appear on this page.</p>
+<nav><a href="index-en.html">Devlog index</a><a href="2026-11-21-templates-en.html">← Previous</a><a href="2026-11-21-real-footage-en.html">Next →</a><a href="../index-en.html">Home</a></nav>
+</main></body></html>

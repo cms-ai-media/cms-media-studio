@@ -1,0 +1,73 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bringing travel photos to life: trying a video model on the home GPU｜Devlog</title>
+<meta name="description" content="The travel episodes were short of footage — could the channel owner’s own travel photos be made to move? This post records several rounds of trials with the LTX video model on the home GPU: people whose walk came out wrong, a waterfall shot that flew into the gorge on its own, and a way to pin a photo in place.">
+<link rel="stylesheet" href="../style.css"></head><body><main>
+<p class="muted">Devlog · 2026-11-21 · Part 11: Bringing photos to life · <a href="2026-11-21-ltx.html" lang="zh-Hant">中文</a></p>
+<h1>Bringing travel photos to life: trying a video model on the home GPU</h1>
+<p class="muted">English translation (2026-12-17) of the Chinese post.</p>
+
+<p>While making the Oregon and Washington episode, we ran into a practical problem: for places the narration talked about, the channel owner had photos
+but no video. Free stock footage could supply scenery, but not “the trail we actually walked”. He asked: could the photos be made to move on their own —
+an aerial angle, a distant figure walking along a forest trail?</p>
+<p>The answer was yes, with conditions. We spelled the conditions out first, before starting:</p>
+<ul>
+<li>We use the open-source LTX video model, <strong>run only on the GPU at home</strong>. The owner’s words: don’t use the cloud; use the home PC at its less busy times.</li>
+<li>Output is 1280×704, then upscaled — softer than 4K real footage.</li>
+<li>AI alters the real terrain, so we can’t say “this is that trail”.</li>
+<li>People’s gait and the number of people may come out wrong; on upload, “altered or synthetic content” is always marked “yes”.</li>
+</ul>
+
+<h2>Choose the photos first, before running the model</h2>
+<p>From the start the owner said: don’t begin yet — just find the ideal photos. That turned out to be the most valuable step. His photo library is on an
+external drive: several trips, thousands of photos. We used the capture times to string the photos into “series”: two shots taken a step apart within the
+same minute can serve as the start and end of a dolly move; three shots taken within thirty seconds while turning on the spot can be joined into a pan.
+Every series was matched to a line of narration in the script — for example, for “the lake is so clear you can see the stones and dead wood on the bottom”,
+we looked for the shots from that day at the lakeshore where the bottom was visible. In the end we listed 24 sets, and the owner picked the first batch.</p>
+
+<h2>The first batch: the people walked wrong</h2>
+<p>The first batch had two shots of people walking; the person in the picture was the owner’s travel companion, a middle-aged woman. Both were rejected:
+<strong>she walked like a young person</strong> — bouncy steps, big arm swings; in one of them, worse still, after she turned around her hairstyle and
+hair colour changed completely, into someone else’s. His verdict: “far too wrong.”</p>
+<p>This became a rule: <strong>a person the AI animates must still be the person in the photo.</strong> The prompt spells out age, hairstyle, hair colour
+and clothing, and asks for steady, small steps; the negative prompt includes “ponytail, long hair, blonde, young woman, catwalk, long strides, jogging”;
+the camera stays as still as possible and the person walks away, getting smaller, so less of the gait shows. Every clip is checked frame by frame, zoomed in
+on the head and legs, from the turn until the person is far away; if any one of hairstyle, clothing or gait is wrong, the clip is not usable.</p>
+<p>The redo was much better, but one clip had a small hitch step at 4.3 seconds — we cut it right at 4.1 seconds, then tried two more seeds with a negative
+prompt against the hitch, and both came out clean. At this point the owner’s conclusion was: “This is a process of feeling our way… LTX is better at drawing
+natural scenery.” From then on the direction leaned toward scenery: water, light, leaves; people only at a distance or seen from behind, and always checked
+frame by frame.</p>
+
+<h2>The waterfall that flew into the gorge</h2>
+<p>A photo of a waterfall in a narrow gorge: the first time, generated “from a single starting photo”, the camera flew at high speed into the gorge on its
+own, and painted in an extra pool and a foreground plant. Writing “locked-off camera” in the prompt made no difference; with a different seed, it still flew.</p>
+<p>The method that finally worked was simple: <strong>use the same photo for the first and the last frame</strong>, with a very light keyframe in the middle.
+Pinned at both ends, the model stopped letting the framing drift — the rocks drift less than 5 pixels, the water flows steadily, the ferns move, and only in
+the last half-second does it slow down and settle back into the photo. This “same photo at both ends” technique later became the default for every piece of
+“scenery that should stay put”.</p>
+<p>Another clip was salmon leaping up a fish ladder: in the second the fish is in mid-air, its body deforms, and it jumps an extra time. Switching to another
+photo — fish packed into the channel below the surface — looked natural.</p>
+
+<h2>Sound has to be found separately</h2>
+<p>The review videos were silent at first, and the owner asked what to do about “no sound”. We measured the sound the model generated itself: the waterfall
+clip had a thin hiss; the lake clip had a steady low-frequency hum that had nothing to do with a lake — unusable. The order of priority after that:</p>
+<ol>
+<li><strong>The owner’s own recordings</strong> — in his phone videos we found a clip of the same waterfall, with real water sound and no voices.</li>
+<li>The model’s own sound, used only after it has been measured and listened to.</li>
+<li>A free-licence sound-effects library — for the lake clip we made three versions of lake-water sound, for him to choose from.</li>
+</ol>
+
+<h2>Sharing one GPU with another channel</h2>
+<p>The same GPU also runs the sister channel’s digital presenter. So video-model jobs don’t start directly; they join the same queue that “only starts work
+when the GPU has room”, so they never fight the other channel for memory. The first batch got stuck right here: the queue saw the desktop window manager
+“using 9 GB” and kept waiting, when in fact the whole card was using only 2 GB — an illusion caused by each program counting in its own way. In the end we
+loosened the threshold in this batch’s job settings and left the other channel’s tools untouched.</p>
+
+<p>After these rounds, the five clips chosen were all scenery or distant views: ripples on the lake, the waterfall, salmon in the channel, and two figures
+walking away. The video model’s place in this studio also became clear: <strong>it is not for “generating” pictures; it is for giving the owner’s own photos
+a few more seconds of life.</strong></p>
+<p class="muted">Added 2026-11-30: LTX was later also used for a few ancient scenes in the Riemann Hypothesis episode. For a full comparison of LTX and the
+other animation tools, with demos, see the appendix <a href="2026-11-30-animation-tools-en.html">“Where the moving pictures come from”</a>.</p>
+
+<p class="muted">This channel is produced and documented with AI assistance; topics, judgement and opinions are the channel owner’s own. No credentials or keys appear on this page.</p>
+<nav><a href="index-en.html">Devlog index</a><a href="2026-11-21-real-footage-en.html">← Previous</a><a href="2026-11-21-sources-and-credits-en.html">Next →</a><a href="../index-en.html">Home</a></nav>
+</main></body></html>

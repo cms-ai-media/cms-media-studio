@@ -1,0 +1,81 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>From an all-in-one pipeline to a studio: one video, one project, twelve stages｜Devlog</title>
+<meta name="description" content="Version 2 of the CMS 中文看世界 production system: why we moved from “paste a URL and out comes a video” to “one video, one project, twelve stages, every stage versioned”.">
+<link rel="stylesheet" href="../style.css"></head><body><main>
+<p class="muted">Devlog · 2026-11-21 · Part 2: The studio · <a href="2026-11-21-studio.html" lang="zh-Hant">中文</a></p>
+<h1>From an all-in-one pipeline to a studio: one video, one project, twelve stages</h1>
+<p class="muted">English translation (2026-12-17) of the Chinese post.</p>
+
+<p>The first toolset of “CMS 中文看世界” (Seeing the World in Chinese) was simple: paste a YouTube URL, and it downloaded the video, fetched the transcript, rewrote it as Chinese narration, voiced it, added pictures and captions — one pipeline, one finished video.
+The results were watchable, but we soon hit a problem: <strong>if any single thing was unsatisfactory, the whole pipeline had to be rerun.</strong>
+A mispronounced word, a wrong picture, a clip of original audio we wanted to swap — there was no way in to “change just that one spot”.</p>
+
+<p>On 27 September 2026, version 2 was set up. Among the directions the channel owner laid down, two sentences went on to shape every design decision:
+<strong>“Don’t emphasise which day it is published”</strong> — the unit of management is “one video = one project”; and <strong>“Decisions are made in the console, not by running menus in the chat”</strong>.
+So version 2 is no longer a production line but a <strong>studio</strong>: each video has one folder and one project file, the way from choosing the source to publishing is divided into twelve stages, and every stage’s output is versioned and can be redone on its own.</p>
+
+<h2>The twelve stages</h2>
+<svg class="diagram" viewBox="0 0 700 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The twelve production stages; the filled boxes are the stages that need the channel owner">
+<defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>
+<g font-size="13" text-anchor="middle">
+<g fill="var(--hl)" fill-opacity="0.85">
+<rect x="8" y="30" width="100" height="54" rx="8"/><rect x="238" y="30" width="100" height="54" rx="8"/>
+<rect x="468" y="30" width="100" height="54" rx="8"/><rect x="583" y="30" width="110" height="54" rx="8"/>
+<rect x="353" y="140" width="100" height="54" rx="8"/><rect x="468" y="140" width="110" height="54" rx="8"/></g>
+<g fill="none" stroke="var(--line)" stroke-width="1.5">
+<rect x="123" y="30" width="100" height="54" rx="8"/><rect x="353" y="30" width="100" height="54" rx="8"/>
+<rect x="8" y="140" width="100" height="54" rx="8"/><rect x="123" y="140" width="100" height="54" rx="8"/><rect x="238" y="140" width="100" height="54" rx="8"/><rect x="593" y="140" width="100" height="54" rx="8"/></g>
+<g fill="#fff"><text x="58" y="54">1 Set up</text><text x="288" y="54">3 Story draft</text><text x="518" y="54">5 Voice</text><text x="638" y="54">6 Storyboard</text>
+<text x="403" y="164">10 Cover</text><text x="523" y="164">11 Review</text></g>
+<g fill="var(--ink)"><text x="173" y="54">2 Transcript</text><text x="403" y="54">4 Draft check</text>
+<text x="58" y="164">7 Ch. render</text><text x="173" y="164">8 Intro/outro</text><text x="288" y="164">9 Film music</text><text x="643" y="164">12 Publish</text></g>
+<g font-size="11" fill="#fff" fill-opacity="0.9"><text x="58" y="73">Owner</text><text x="288" y="73">Owner</text><text x="518" y="73">Owner (preview)</text><text x="638" y="73">Owner (preview)</text><text x="403" y="183">Owner</text><text x="523" y="183">Owner: approve</text></g>
+<g class="cap" style="font-size:11px"><text x="173" y="73">Machine</text><text x="403" y="73">Machine</text><text x="58" y="183">Machine</text><text x="173" y="183">Channel-wide</text><text x="288" y="183">Machine</text><text x="643" y="183">Machine + owner</text></g>
+</g>
+<g stroke="var(--muted)" marker-end="url(#a1)"><line x1="108" y1="57" x2="120" y2="57"/><line x1="223" y1="57" x2="235" y2="57"/><line x1="338" y1="57" x2="350" y2="57"/><line x1="453" y1="57" x2="465" y2="57"/><line x1="568" y1="57" x2="580" y2="57"/>
+<path d="M638 84 C638 112 58 108 58 136" fill="none"/>
+<line x1="108" y1="167" x2="120" y2="167"/><line x1="223" y1="167" x2="235" y2="167"/><line x1="338" y1="167" x2="350" y2="167"/><line x1="453" y1="167" x2="465" y2="167"/><line x1="578" y1="167" x2="590" y2="167"/></g>
+<text x="8" y="232" class="cap">Filled = stages that need the owner. Lights follow the actual output, not manual ticks.</text>
+</svg>
+
+<p>Of the twelve stages, only a few points really need the channel owner’s hand: setting up the project, reviewing the story draft, listening to the voice, looking at the visuals, choosing the cover, and approving for release.
+The rest — downloading sources, checking the draft, chapter renders, the opening ident and end card, music for the full film, the publishing kit — are the machine’s job.
+And <strong>whether a stage’s light comes on depends on the actual output</strong>: whether the folder holds that chapter’s finished render, and whether the render is newer than the script — not on someone ticking a “done” box.</p>
+
+<h2>The smallest unit: the beat</h2>
+<p>The basic unit of version 2 is called a “beat”. A chapter is a string of beats played in order, and there are only three kinds:</p>
+<ul>
+<li><strong>Title</strong>: a section title card, with a main title and a subtitle, fixed at 4.5 seconds.</li>
+<li><strong>Narration</strong>: a passage of Chinese narration plus the visuals that go with it (real footage, photos, bullet cards, key-statement cards, diagrams). Its length is <strong>measured after voicing</strong>, not estimated.</li>
+<li><strong>Original audio</strong>: a line of speech or a stretch of natural sound from the source film, recorded with its start and end, the speaker, the English original and the Chinese translation.</li>
+</ul>
+<p>Breaking it down this finely is what makes “change just one spot” possible: change a narration passage, and only that passage’s voice is redone; swap a shot, and only that chapter is recomputed;
+the voice, timing and visuals of every other beat are reused. Every finished render comes with a timeline recording which inputs it used; the next run compares those first, and anything unchanged is not recomputed
+(this later grew into a whole set of “bit-for-bit identical” rules; see <a href="2026-11-21-bit-exact-en.html">Part 19</a>).</p>
+
+<h2>A few rules set from day one</h2>
+<ul>
+<li><strong>Keep the source-footage share within 30%.</strong> Early episodes started from an English documentary; the source film’s sound and pictures together stay under 30%, and both the chapter render and the console calculate it for you. Free-licence real footage (Pexels), public-domain video from the U.S. National Park Service and the owner’s own photos don’t count towards the source-footage share.</li>
+<li><strong>Play the original audio first, then explain.</strong> Original audio is taken in complete sentences, never cut in mid-sentence; the subtitles are faithful translations, and our own interpretation never poses as translation; speakers are named only as the film says or shows them — if we can’t find a name, we don’t write one.</li>
+<li><strong>No overwriting.</strong> Every finished output gets a new version number (<code>_v1</code>, <code>_v2</code>…), and intermediate files are backed up before they are edited. When we are trying many things, any version may need to be compared later.</li>
+</ul>
+
+<h2>“Review with the preview”: don’t make someone press eighteen buttons</h2>
+<p>On the second day the twelve-stage design was live, it ran into a human–machine problem. In the original design, every chapter’s voice needed a “listening review passed” and its visuals a “viewing review passed”, one press each.
+Episode 2 has nine chapters — the owner would have had to press buttons eighteen times before the progress bar left stage 5. But his actual habit was: after reviewing the script, send it straight to chapter render; <strong>he checks the voice and the visuals together with the preview</strong>.</p>
+<p>So we changed it: as long as a chapter’s script has been reviewed, it has an official render, and the script hasn’t changed since the render was made, its voice and visuals count as passed.
+If he later edits that chapter’s script, the chapter automatically drops back to “voice awaiting listening” — meaning the render is older than the script and simply needs redoing from the new script.
+This rule later became a habit of the whole system: <strong>people’s time goes only where real judgement is needed; let the data drive the status.</strong></p>
+
+<h2>After ten episodes</h2>
+<p>From episode 1, <em>How to Live on Earth</em>, to now, the subject matter of the ten episodes has changed a lot: the first two adapted English documentaries, episode 3 began adding free-licence real footage,
+from episode 5 on we wrote whole episodes ourselves, and the <em>Great Mountains, Great Waters</em> travel series uses many photos and videos the owner took on his own travels.
+The studio grew alongside: a console that works from a tablet, a set of “Channel Rules” the owner can read and edit himself, and an on-call scheduler on the local machine that wakes up every half hour.
+The next seventeen posts go back over some of these stretches, roughly in the order an episode is produced — from outline, voice, captions, templates and visuals to publishing and performance; the last three cover the console, the Channel Rules and how the engine is verified.</p>
+
+<p class="muted">The same channel owner also runs the sister channel “Taiwan Strait: Outside Perspectives”, whose production platform has <a href="https://cms-ai-media.github.io/strait-views/devlog/">a devlog of its own</a> (in Chinese);
+much of the workflow control in version 2 of CMS 中文看世界 was learned from there.<br>
+This channel is produced and documented with AI assistance; topics, judgement and opinions are the channel owner’s own. No credentials or keys appear on this page.</p>
+
+<nav><a href="index-en.html">Devlog index</a><a href="2026-11-21-footprint-en.html">← Previous</a><a href="2026-11-21-outline-to-script-en.html">Next →</a><a href="../index-en.html">Home</a></nav>
+</main></body></html>

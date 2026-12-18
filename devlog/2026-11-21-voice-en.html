@@ -1,0 +1,78 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How a cloned voice gets every word right｜Devlog</title>
+<meta name="description" content="A voice-cloning model on the local machine voices the channel’s narration. Polyphonic characters, extra syllables at the start of a sentence, the clipped endings of short sentences, 風景 (scenery) read as 分景 — the check says it is right, yet the voice is wrong. This post records how we caught them one by one.">
+<link rel="stylesheet" href="../style.css"></head><body><main>
+<p class="muted">Devlog · 2026-11-21 · Part 4: Voice · <a href="2026-11-21-voice.html" lang="zh-Hant">中文</a></p>
+<h1>How a cloned voice gets every word right</h1>
+<p class="muted">English translation (2026-12-17) of the Chinese post.</p>
+
+<p>The channel’s narration is synthesised on a computer at home: the open-source voice-cloning model F5-TTS takes a recording of the channel owner himself (the “chatting tone” he settled on) as its reference,
+and voices the whole episode one sentence at a time — the video description says so too: the narration is a synthetic version of the owner’s own voice. It costs nothing in the cloud and the voice is the same in every episode; the price is that <strong>it mispronounces words, and does so with a lot of personality.</strong>
+This post records some of the most common errors, and one thing we learned: machine checks can only narrow things down; the final check is always a human ear.
+So the system’s job is to make listening very cheap.</p>
+
+<h2>The tools for voicing and self-checking</h2>
+<div class="tablewrap"><table>
+<tr><th>Task</th><th>Tool</th></tr>
+<tr><td>Synthesising narration</td><td>F5-TTS (local GPU), with the owner’s own reference audio; any passage can be re-voiced with a different random seed</td></tr>
+<tr><td>Chinese word segmentation and pinyin</td><td>rjieba to cut words, pypinyin to look up pinyin, plus our own dictionary of polyphonic characters (shared with the sister channel)</td></tr>
+<tr><td>English names and numbers</td><td>A shared “English pronunciation table” and number readings that turn the script into spellings the model reads accurately; the captions keep the original text</td></tr>
+<tr><td>Checking by dictation</td><td>faster-whisper: recognition passage by passage, word-level timing, separate recognition of each unit’s opening</td></tr>
+<tr><td>Pitch and length</td><td>Praat (parselmouth): measuring whether a sentence ends on a rise, fine-tuning where needed; spectrograms for counting syllables</td></tr>
+<tr><td>Loudness and editing</td><td>ffmpeg: loudness normalisation, limiting, fades</td></tr>
+<tr><td>The final check</td><td>The owner’s ears: a listening video + timecoded notes</td></tr>
+</table></div>
+
+<h2>The check says right, the voice is wrong</h2>
+<p>Before episode 1 was published, the owner caught one sentence: 「讓草原重新<strong>長</strong>出來」 (“let the grassland grow back”), where 長 was read cháng (“long”) instead of zhǎng (“to grow”).
+Oddly, the pronunciation dictionary already had 長出 = zhǎng, and the pronunciation pre-check before voicing had found no problem.</p>
+<p>Digging in, we found that the voice model turns text into pinyin by <strong>first cutting the sentence into words, then looking up one word at a time</strong>. This sentence was cut into 重新／長／出來 (“again / grow / out”),
+so the dictionary’s 長出 never got a chance to apply. Our pre-check, on the other hand, looked up the whole sentence at once, so the two saw different readings — the check said right, the voice was wrong.</p>
+<p>The fix has two layers:</p>
+<ul>
+<li><strong>The check now looks at “the reading the model actually receives”.</strong> As each passage is synthesised, we also record the pinyin the model really got, and the pre-check compares against that, not against a whole-sentence lookup.</li>
+<li><strong>Only manage the words we added ourselves</strong>: we wrap the word-cutting step, and if a word we added to the dictionary would be read differently on the model’s side, it is made into a segment of its own.
+Built-in words are left alone — we tried looking up whole sentences, and it turned readings that were right into wrong ones.</li>
+</ul>
+<p>This pitfall later came back in several other guises: in 「當時<strong>的哥</strong>倫比亞河」 (“the Columbia River at that time”) the cut produced 的哥 (“taxi driver”), and 的 was read dī;
+吹<strong>倒</strong> (“blown down”), <strong>長</strong>在 (“grows on”) and 整合<strong>得</strong> (“integrated so that…”) each went wrong in their own way. Now, before each episode is voiced, we first scan the whole script using the model’s own segmentation;
+where it cuts wrongly, the first choice is to <strong>change the wording</strong> (「那時候哥倫比亞河的河道」, “the course of the Columbia River back then”), and only then to add to the dictionary.</p>
+
+<h2>Extra syllables at the start</h2>
+<p>Every <code>[[停N]]</code> pause cuts the narration into separately synthesised “voice units”. The start of a unit is especially prone to trouble:
+「而我們」 (“and we”) was read as 「因而我們」 (“and hence we”), and 「它把方法」 (“it takes the method…”) became 「它把它方法」 (“it takes it the method…”). Synthesising the same sentence six to eight times, three to five of the takes often had an extra 因 (yīn), 一 (yī), 你 (nǐ) or 還 (hái) at the start.</p>
+<p>Give the whole passage to speech recognition and this kind of error is often swallowed — the recognition model “kindly” writes what makes sense. What works is <strong>cutting out just the first second or so and recognising it on its own</strong>,
+then comparing it with the script; if it is not clean, re-synthesise with another random seed and pick the take whose start is clean. After episode 4 was voiced, we scanned the whole film ourselves:
+of 178 voice units, 11 really had problems, and at the time the owner had reported only 2 of them. Since then, “scan everything yourself after voicing” has been a fixed step.</p>
+
+<h2>The ending of a short sentence gets cut off</h2>
+<p>The last sentence of episode 5 is 「我們又是什麼？」 (“And what are we?”). In every seed’s output, 麼 (me) was cut off in mid-air — there was still sound in the final 40 milliseconds, with no natural ending.
+The reason: the model decides how long the whole passage should take from the length of the text, and when the sentence is too short, it doesn’t give it enough time. Adding an ellipsis or slowing the speech didn’t help (the model fills any extra time with speech).</p>
+<p>The method that works is a little roundabout: read the sentence inside a “carrier sentence” (「在野生動物的眼中——我們——又是什麼？——你說呢？」, “In the eyes of wild animals — we — what are we, then? — what do you think?”);
+the dashes make the model really stop, and the needed part is then cut out at the pauses. Now, after each episode is voiced, we measure the ending energy of every short unit, and any that were cut off are listed.</p>
+
+<h2>A curious tone, and “the least processing”</h2>
+<p>The owner wants questions to sound curious, and a longer pause after exclamations. This model doesn’t take instructions about tone, so the approach is: synthesise each question and exclamation eight times,
+and among the takes that recognise cleanly, pick one by pitch (whether the end rises, whether there is enough rise and fall). For a 嗎 (ma, the question particle) that the model would not lift however we tried, a speech-analysis tool reshaped the pitch of that last syllable into a smooth rise.</p>
+<p>But for the closing sentence we tried lengthening it, raising it, splicing it word by word and more; the owner’s verdicts were “frivolous” and “wired”, and in the end he said: <strong>“Go back to the basics — the least processing.”</strong>
+The final version was cut whole from one naturally read take: no splicing, no pitch changes, no added gain. This lesson has stayed with us ever since:
+<strong>if you can choose among a few natural takes, don’t modify one.</strong> For this owner, traces of processing grate more than small flaws.</p>
+
+<h2>風景 read as 分景</h2>
+<p>The <em>Great Mountains, Great Waters</em> series is about scenery — 風景 (fēngjǐng) — and yet 風景 is one of the most unstable words for this voice: fēng often slides into fēn, giving 分景, which is not a word.
+The model receives the correct pinyin, so this is not a dictionary problem; that take was simply read badly. Worse, speech recognition still writes 風景 for the bad takes — every automatic check passes.</p>
+<p>After hearing it again and again over two days, the owner wrote a permanent rule in his timecoded notes: in the narration of every film and every Short, every 風景 must pass his ears.
+The process now: before voicing, list every voice unit that contains 風景; for newly synthesised ones, make a listening sample (the current take + four or five seeds, about ten seconds each);
+<strong>only a take he has heard and chosen counts as verified.</strong> When the same sentence comes up again elsewhere, the take already verified is reused first rather than synthesised afresh.</p>
+
+<h2>A few numbers</h2>
+<ul>
+<li>Narration in the chatting tone measures about 5.6 characters per second (punctuation included), much faster than the 3.4 first estimated; film lengths are always estimated with the measured value.</li>
+<li>Narration loudness is normalised to −17 LUFS and original audio to −18 LUFS; peaks in the finished film never exceed −1 dBTP.</li>
+<li>The pronunciation dictionary is two files shared with the sister channel, backed up before any change; when the dictionary changes, passages already synthesised are not re-voiced on their own — the old files have to be moved aside first.</li>
+</ul>
+<p>English names are another big subject, left for <a href="2026-11-21-english-names-en.html">the next post</a>.</p>
+
+<p class="muted">This channel is produced and documented with AI assistance; topics, judgement and opinions are the channel owner’s own. No credentials or keys appear on this page.</p>
+<nav><a href="index-en.html">Devlog index</a><a href="2026-11-21-outline-to-script-en.html">← Previous</a><a href="2026-11-21-english-names-en.html">Next →</a><a href="../index-en.html">Home</a></nav>
+</main></body></html>

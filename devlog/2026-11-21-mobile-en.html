@@ -1,0 +1,61 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Can you read it on a phone? Font sizes are calculated｜Devlog</title>
+<meta name="description" content="Put a 1920×1080 frame on a phone and one pixel shrinks to 0.2 points. This post records how “easy to read” was turned into a number we can measure, and how the text on cards is wrapped so that no word gets cut in two.">
+<link rel="stylesheet" href="../style.css"></head><body><main>
+<p class="muted">Devlog · 2026-11-21 · Part 7: Layout · <a href="2026-11-21-mobile.html" lang="zh-Hant">中文</a></p>
+<h1>Can you read it on a phone? Font sizes are calculated</h1>
+<p class="muted">English translation (2026-12-17) of the Chinese post.</p>
+
+<p>On the evening the version-2 project was set up, the channel owner added one remark that later became the most important standard for the templates: <strong>what he cares about most is whether viewers watching on a phone can read the text in the layout clearly.</strong>
+A feeling like “clear” is hard to discuss, so we first turned it into numbers.</p>
+
+<h2>First, the arithmetic: how big is one pixel on a phone?</h2>
+<p>The video is 1920×1080. On a phone whose screen is 390 points on its short side:</p>
+<ul>
+<li><strong>Held upright</strong> (the video takes up only a strip at the top): 1 pixel = 0.203 points.</li>
+<li><strong>Held sideways, full screen</strong>: 1 pixel = 0.361 points.</li>
+</ul>
+<p>Chinese characters are clear at 12 points or more, a strain at 9 to 12, and unreadable below 9. We measured the two designs of the time with this ruler: held upright, 5 of the 10 kinds of must-read text were unreadable —
+the captions were 46 pixels, which works out to only 9.3 points.</p>
+<p>So we made “mobile enlargement”: must-read text goes up to 52–60 pixels, at the cost of a caption line holding 21 characters instead of 22.
+We also wrote a phone-viewing check that is run every time a template changes: the font size of every kind of text, converted to points on a phone, listed as clear / a strain / unreadable.</p>
+
+<figure><img src="img/mobile-d-before-after.jpg" width="1400" height="863" loading="lazy" alt="Two frames of the Vertical template: on the left the original design, on the right with mobile enlargement — the bullet text and the chapter titles are clearly larger"><figcaption>The Vertical template. Left: the original design; right: mobile enlargement. The original comparison image was output at the actual size of a phone held upright, to simulate on a computer the text you would see on a phone.</figcaption></figure>
+
+<p>The final decision was made by the owner, testing on his own phone: <strong>the Vertical template (直書, text set in vertical columns) + mobile enlargement, with sideways full screen as the main way of watching.</strong> His reason was practical:
+“When viewers see a 16:9 landscape video, they turn the phone sideways and go full screen.” Must-read text should also be readable with the phone held upright; supporting text (the section list, sources) doesn’t have to be.</p>
+
+<h2>A template is a web page</h2>
+<p>The screen templates are designed in Claude Design, which delivers HTML and CSS. The engine doesn’t “translate” the design into anything else; it renders the film with it directly:
+data is filled into the template → Chrome on the local machine renders it → each layer is saved as a transparent PNG → ffmpeg fades each layer in at the second marked on it.
+When the design changes, the new version can be applied as soon as it comes back; the console’s preview uses the same files too, so what you see is what the finished film looks like.</p>
+<p>A few things this approach taught us:</p>
+<ul>
+<li><strong>Don’t hard-code positions.</strong> Every time, the engine measures from the template where the main picture, the caption area and the progress bar are, and which way the bar runs (vertical or horizontal).</li>
+<li><strong>How many characters fit on a line is whatever is measured.</strong> Chrome automatically drops the half-character space at the end of a line and between adjacent full-width brackets, so “number of characters × font size” comes out wider than the real thing.</li>
+<li>The opening ident and the end card work the same way: designed once, shared by every film. Under the opening there is a flowing layer, an “inscription of past titles”; when the engine composites it frame by frame, it snaps the movement to whole pixels — in the version that used sub-pixel interpolation, the edges of the characters were smeared and a good part of the contrast was lost.</li>
+</ul>
+
+<h2>How the text on cards is wrapped</h2>
+<p>The owner asked that section title cards be “carefully crafted”. Once the text is enlarged, fewer characters fit on a line, and when the browser simply breaks by width you get lines like
+「讓保護自然，也算得出／報酬」 (“so that protecting nature can show a / return”, with one orphan word, 報酬 “return”, left on the last line) and 「能不能被科／學地衡量？」 (“can it be measured scien- / tifically?”, splitting the word 科學 “science” in two).</p>
+<p>Now a shared typesetting script decides how many lines each piece of text wraps onto, where it breaks, and how much it shrinks when it doesn’t fit:</p>
+<ol>
+<li>First segment the text into words (with the browser’s built-in <code>Intl.Segmenter</code>), and wrap each word in a block that cannot be broken. Particles stay with the word before them; single-character words such as 讓, 把, 被 (“let”, and the object and passive markers) stay with the word after them.</li>
+<li>When a line has to break, break it after a punctuation mark, choosing the mark that comes closest to “all lines the same length”; if shrinking the font by up to 10% lets it break at punctuation, shrink it.</li>
+<li>Font sizes have a floor (with mobile enlargement: key statements 60, main titles 72, the film title 96 pixels); if the text still doesn’t fit at the floor, it is flagged “too many characters” and the script is revised.</li>
+</ol>
+<p>The segmenter makes mistakes too: 「投資上有價值」 (“has value as an investment”) was cut into 投資｜上有｜價值, and 「空氣中的元素」 (“elements in the air”) into 空氣｜中的｜元素 — gluing 上 and 中 (“on”, “in”) to the wrong neighbour. Every one of these mis-cuts was turned into a rule
+and added to the regression tests. The funniest mistake: after each word was wrapped in an unbreakable block, the English film title “How to Live on Earth” became one long bar that couldn’t be broken —
+<strong>the space between words has to sit outside the block</strong>; put inside it, that space can no longer break a line.</p>
+<p>Captions, too, are segmented into words before being split into lines. The segmenter’s dictionary is in Simplified Chinese, and feeding it Traditional characters directly chops up words like 黃金 (“gold”) and 多樣性 (“diversity”), so the text is converted to Simplified for segmentation, then cut back into Traditional by character count.
+A run of short sentences (「柳樹。楊樹。河岸灌木。」 “Willows. Poplars. Riverbank shrubs.”) goes on a single caption, rather than tacking 「柳樹。」 (“Willows.”) onto the end of the previous sentence — the owner raised this while watching the second episode.</p>
+
+<h2>One look at every card in the film</h2>
+<p>However many rules there are, some cases slip through, so before each episode is rendered there is an “all text cards at a glance” sheet: every text card laid out on one large image, with a list beside it of the lines each piece of text breaks into.
+It runs in a few dozen seconds, without compositing any video. When something wraps badly, <strong>the first choice is to revise the script</strong> (add punctuation, reword it), and only after that to add a rule.
+The console and the finished film use the same typesetting script; when it first went live we compared 81 pieces of text one by one, and the line breaks and font sizes matched in every case.</p>
+
+<p class="muted">This channel is produced and documented with AI assistance; topics, judgement and opinions are the channel owner’s own. No credentials or keys appear on this page.</p>
+<nav><a href="index-en.html">Devlog index</a><a href="2026-11-21-captions-en.html">← Previous</a><a href="2026-11-21-templates-en.html">Next →</a><a href="../index-en.html">Home</a></nav>
+</main></body></html>

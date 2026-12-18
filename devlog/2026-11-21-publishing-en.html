@@ -1,0 +1,62 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The last mile: the final film, the publishing kit and the promo Shorts｜Devlog</title>
+<meta name="description" content="What happens after approval: the final film is not re-encoded, the publishing kit checks itself first, a few rules for promo Shorts, and what has to be done on the day the video goes public.">
+<link rel="stylesheet" href="../style.css"></head><body><main>
+<p class="muted">Devlog · 2026-11-21 · Part 15: Publishing · <a href="2026-11-21-publishing.html" lang="zh-Hant">中文</a></p>
+<h1>The last mile: the final film, the publishing kit and the promo Shorts</h1>
+<p class="muted">English translation (2026-12-17) of the Chinese post.</p>
+
+<p>Once the channel owner has watched the review cut of the full assembly and pressed “Approve”, is production over? Not yet. From approval to the video
+going public, and for a few days after, there is a long string of small things that easily go wrong: which version is the master, how to write the title,
+the chapter times in the video description, the cover sizes, the promo Shorts, the related-video links… This post is about how this last mile is handed
+over to programs as far as possible, while a few key buttons are left to a person.</p>
+
+<h2>The final film: no re-encoding</h2>
+<p>The final film (the master for upload) is exactly the review cut the owner approved: <strong>picture and sound bit-for-bit identical, only re-wrapped</strong> —
+not re-encoded, and the music not laid again. Before making it we confirm a few things: it has been approved, the local machine and the console agree, the
+pre-render checks have passed, the source-footage share is within the cap, and — <strong>the version he watched when approving is this version</strong>.</p>
+<p>That last check was added after we fell into the trap: after approving, the owner pointed out a pronunciation error, and after the fix the review cut had
+a new version. Which version should the final film use then? Now, when he presses Approve, the console records the version number he was watching; if the
+version numbers differ, the program stops and will only continue once a reason is written down, and the differences between the two versions are listed in the
+log automatically; the console also reminds him that “a newer version has come out since”, and he watches it and presses again. Once the film is made, it is
+verified again: identical packet hashes, one full decode with no errors, frame count, duration, loudness, peak.</p>
+<p>The Approve button itself has been changed once. Originally, pressing the same button again asked “Cancel the approval?”, with “OK” as the default — and
+that is how he once cancelled it by accident. Now, after approval it becomes a green “✓ Approved” tag; cancelling is a separate small button next to it, and
+when it asks, the two options say plainly “Keep approval / Cancel approval”, with keep as the default.</p>
+
+<h2>The publishing kit: it checks itself first</h2>
+<p>The publishing kit is a folder: the final film, the covers (in A/B-test order), the title, the video description, the tags and the pinned comment. Its contents
+are assembled by a program and then checked item by item:</p>
+<ul>
+<li>Title of 1–100 characters; the channel’s format has four parts: “Cover headline｜What this episode is about｜English title｜中文看世界”, about 65 to 85 characters. The first part must be exactly the same as the big text on the cover — the channel’s video list shows only two lines, so the cover and the start of the title should read like one sentence.</li>
+<li>Description within 5000 characters, tags within 500; chapter times start at 0:00, each at least 10 seconds (the opening ident counts as part of the first).</li>
+<li>Covers 16:9, at least 1280×720, under 2 MB, all three at the same resolution. For one over 2 MB, a compliant copy is made separately and the original is left untouched.</li>
+<li>The source-film credits, speakers, music and licences in the description are assembled from data, not written by hand.</li>
+</ul>
+<p>The cover A/B test takes at most three covers, and the owner sets their order in the console. One small rule: the program’s note on “why this cover”
+<strong>doesn’t mention the group number</strong> — he reorders them, and a group number would then point to the wrong group.</p>
+
+<h2>Promo Shorts</h2>
+<p>Each episode gets about three vertical promo Shorts, cut from the final film or scripted by the owner. This is where the most rules have piled up, and
+nearly every one was said after watching a version:</p>
+<ul>
+<li><strong>Don’t say “EP1, EP2” to viewers.</strong> Those are our internal numbers, which viewers don’t understand; the ending gives the title.</li>
+<li><strong>Keep the animal sounds.</strong> While the narration plays, the stag’s call stays underneath.</li>
+<li><strong>Fill the vertical frame</strong> — no black bars or blurred background above and below; use video, not still photos; a wide horizontal shot is shown in the vertical frame with a slow pan across it.</li>
+<li><strong>A single episode’s promo Short is 60 seconds or less</strong>; the ending says only this episode’s title, without adding the channel slogan; the story stops where it stops, with no speeding up to cram more in.</li>
+<li><strong>Series promo Shorts</strong> draw from the whole series — coast, forest, geothermal areas, waterfalls, desert — with something moving in every shot, and a human touch.</li>
+<li>The first second of a Short is its cover, so the position of the cover’s big text is measured character by character and overlaid on the start of the video.</li>
+</ul>
+<p>And two things the API can’t do, which can only be done in YouTube Studio: <strong>every Short’s “related video” must link to the final film</strong>
+(set right after the final film goes public), and the Shorts’ thumbnails — setting them through the API reported success, yet Studio still showed an
+automatically captured frame, so in the end we switched to uploading them on Studio’s edit page.</p>
+
+<h2>After it goes public</h2>
+<p>After the video goes public, a few things have to be finished the same day: link the promo Shorts’ related video to the final film, start the cover A/B test,
+and change the status in the console to “Published”. Over the following days, the video’s performance shows up in the console’s “YouTube Performance” tab — its
+purpose is to watch how things change as the technology moves from one generation to the next, not to chase viewers’ tastes;
+<a href="2026-11-21-performance-en.html">the next post</a> is all about it.</p>
+
+<p class="muted">This channel is produced and documented with AI assistance; topics, judgement and opinions are the channel owner’s own. No credentials or keys appear on this page.</p>
+<nav><a href="index-en.html">Devlog index</a><a href="2026-11-21-music-en.html">← Previous</a><a href="2026-11-21-performance-en.html">Next →</a><a href="../index-en.html">Home</a></nav>
+</main></body></html>

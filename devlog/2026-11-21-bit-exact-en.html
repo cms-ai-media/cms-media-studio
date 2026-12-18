@@ -1,0 +1,58 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bit-for-bit identical: changing the engine without breaking films already published｜Devlog</title>
+<meta name="description" content="On a one-person channel, the engine changes with almost every episode. This post records how we make sure no change quietly alters films already made: fingerprints, regression re-renders, re-stamping the fingerprint, and the fact that running two jobs at once on the same machine makes the bits come out different.">
+<link rel="stylesheet" href="../style.css"></head><body><main>
+<p class="muted">Devlog · 2026-11-21 · Part 19: Engineering · <a href="2026-11-21-bit-exact.html" lang="zh-Hant">中文</a></p>
+<h1>Bit-for-bit identical: changing the engine without breaking films already published</h1>
+<p class="muted">English translation (2026-12-17) of the Chinese post.</p>
+
+<p>This studio’s engine grows with almost every episode: multiple source videos, free real footage, the timeline template, the navy colour scheme, animal sounds, dynamic templates, music licensing…
+And at the same time, there are always a few episodes still in production and a few waiting for a new review cut. Every change has to answer the same question: <strong>will the ones already made be quietly altered?</strong></p>
+
+<h2>Fingerprints: if nothing changed, don’t recompute</h2>
+<p>Every chapter’s output comes with a timeline file that records the “fingerprint” of every input to that chapter: the script, the audio files, the visual materials, the template, the music settings, and several core files of the engine itself.
+The next time work starts, the fingerprints are compared first; if they match, nothing is recomputed. This rule was forced on us by waste — once, a forced re-render with nothing changed ran for two minutes, produced a bit-for-bit identical file, and added one more version number.</p>
+<p>Conversely, the fingerprint is also an alarm: <strong>change one character in a core engine file and every chapter’s fingerprint changes</strong>, and the system will think every chapter is out of date. Hence a few working habits:</p>
+<ul>
+<li>New features go in <strong>new files</strong>; the core files are left alone. The opening ident and end card, diagrams, dynamic templates and promo Shorts are all separate files, and only the chapters that use one count it in their fingerprint.</li>
+<li>Every new field is <strong>“active only when the script uses it”</strong>. For older projects that don’t have that field, the code takes exactly the same path and computes exactly the same fingerprint as before.</li>
+<li>Finish the engine changes before a production batch starts; <strong>don’t touch the core files during production</strong>, so that the chapters made earlier don’t end up inconsistent with the later ones.</li>
+</ul>
+
+<h2>Regression re-renders: testing the new engine on old chapters</h2>
+<p>Every time the engine changes, we have to show that “a chapter already made, re-rendered with the new engine, comes out exactly the same”. The method: copy the files that chapter needs into a separate test folder
+(small files are copied, large source videos are hard-linked, and not a single character is written to the original project), re-render with the current engine, compare picture and sound bit for bit, and compare captions and timeline item by item.</p>
+<p>There was a counter-intuitive finding here: a finished output <strong>can’t always be re-rendered to the identical bits</strong>. For one version of episode 1, chapter 1, the new and old engines produced results identical to each other,
+yet different from the original output — most likely because other jobs were running at the time it was first made. So verification compares “new engine against old engine”: put the pre-change engine files in another folder,
+have each side re-render the same chapter, and then compare.</p>
+
+<h2>One machine, one job at a time</h2>
+<p>What were those “other jobs”? During one verification, another program was rendering with Chrome. The result: 411 frames of the same chapter differed very slightly from the original,
+invisible to the eye; re-run on its own, it came out bit-for-bit identical. Since then there has been a hard rule: <strong>production and verification run one job at a time</strong>, and a “bit-for-bit identical” comparison only counts when the machine is running nothing else.
+Before touching the engine or starting a render, we mark “Home PC busy” on the console, and clear it when done — other sessions and the on-call scheduler see it and wait.</p>
+
+<h2>Re-stamping the fingerprint</h2>
+<p>Some changes clearly don’t affect certain chapters, yet their fingerprints change anyway (because a core file changed). In that case we don’t re-render; we only re-stamp the fingerprint: first a regression re-render proves the output is unchanged, then each chapter is checked
+(it matched before the change, the recomputed captions are exactly the same, with no line wrapping or shrunken text anywhere), and the fingerprint is replaced only if everything matches — recorded in the timeline every time. If any item fails, that chapter is put down for a re-render.</p>
+
+<h2>Some examples</h2>
+<ul>
+<li><strong>The navy colour scheme</strong>: not a new layout, just new colours for an existing template. Before and after the change, the HTML that generates the picture was identical character for character across 240 combinations: four episodes, six styles, mobile enlargement and the timeline.</li>
+<li><strong>Dynamic templates</strong>: the code for the six old templates was not changed by a single character (only the indentation moved); one chapter each from two episodes was re-rendered, bit-for-bit identical.</li>
+<li><strong>Music licensing</strong>: after the publishing-kit code was changed, the earlier 40 final-film records, 16 video descriptions, a complete publishing kit and 9 Shorts publishing kits were regenerated; those that used only the audio library came out identical, word for word.</li>
+<li><strong>Every new field for promo Shorts</strong> (fill the frame, the shot’s own sound, panning…): the six Shorts from the first two episodes were rechecked and their timelines were the same; one of them was re-rendered and came out bit-for-bit identical.</li>
+</ul>
+
+<h2>Joining without re-encoding</h2>
+<p>The full assembly joins the chapters frame for frame without re-encoding, so every segment’s encoding parameters must be exactly the same. The first time the opening ident and end card were made, they wouldn’t join: the encoder, quality, frame rate and colour tags were all the same,
+yet the H.264 parameter sets differed by one byte. The reason: the chapter renders’ filters set the pixel aspect ratio to 1:1, and the ident and end card didn’t. Once that was added, they matched exactly.
+The lesson: <strong>to join directly, compare the fingerprints of the parameter sets first</strong>, not just the encoder and the resolution.</p>
+<p>Two more small traps: when grabbing a single frame with ffmpeg, putting the seek point in the exact middle of that frame gets you <strong>the next frame</strong> (and for the last frame you get nothing), so the seek point has to go slightly before the frame;
+and the limiter delays the sound by a constant 5 milliseconds — normal and inaudible, but worth remembering when comparing the audio offset between the full assembly and the chapters, where the threshold is set at 40 milliseconds.</p>
+
+<p>Put together, these rules are fussy, but they buy something very real: <strong>the channel owner can ask for new features without worrying.</strong> The engine used for episode 10 is already very different from the one used for episode 1,
+yet every chapter of episode 1, re-rendered today, is still the same film.</p>
+
+<p class="muted">This channel is produced and documented with AI assistance; topics, judgement and opinions are the channel owner’s own. No credentials or keys appear on this page.</p>
+<nav><a href="index-en.html">Devlog index</a><a href="2026-11-21-rules-en.html">← Previous</a><a href="2026-11-21-toolchain-en.html">Appendix: toolchain →</a><a href="../index-en.html">Home</a></nav>
+</main></body></html>

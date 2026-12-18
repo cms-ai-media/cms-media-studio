@@ -1,0 +1,68 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Templates: each episode picks its own visual scheme｜Devlog</title>
+<meta name="description" content="“CMS 中文看世界” (Seeing the World in Chinese) has a whole set of templates to choose from: Elegant, Vertical, Ruler, Navy, Timeline, and eight dynamic schemes. Each episode picks one in the console, and that settles the visual scheme for the whole episode; picking one doesn’t mean discarding the others.">
+<link rel="stylesheet" href="../style.css"></head><body><main>
+<p class="muted">Devlog · 2026-11-21 · Part 8: Template options · <a href="2026-11-21-templates.html" lang="zh-Hant">中文</a></p>
+<h1>Templates: each episode picks its own visual scheme</h1>
+<p class="muted">English translation (2026-12-17) of the Chinese post.</p>
+
+<p>An episode’s “look” is decided by many things: how big the main picture is, where the captions go, what the section title cards look like, how viewers know which section they are in, and what the overall colours are.
+If all of this were redesigned for every episode, a one-person channel couldn’t keep it up; if the whole channel had only one look, travel episodes and episodes that trace how an event unfolded would each have to make do with a look that suits the other.</p>
+<p>Our approach: <strong>build a whole set of template options in advance, and have each episode pick one in the console.</strong> Once it is chosen, the visual scheme of the whole episode is settled with it, and the engine renders accordingly.</p>
+
+<h2>What there is to choose from now</h2>
+<div class="tablewrap"><table>
+<tr><th>Template</th><th>Look</th><th>Suited to</th></tr>
+<tr><td>A Elegant / B Modern / C Scholarly</td><td>Main picture + a right-hand sidebar that lists all the film’s sections, with progress marked by an underline</td><td>The first generation; three fonts and colour schemes</td></tr>
+<tr><td>D Vertical</td><td>A larger main picture; the right-hand column lists all the sections in vertical text, running right to left; progress is a vertical bar</td><td>Adapted documentaries and episodes with many sections; the default for new projects</td></tr>
+<tr><td>E Ruler</td><td>An even larger main picture; the film’s sections become a 64-pixel ruler with tick marks along the very bottom of the frame</td><td>Episodes led by the pictures</td></tr>
+<tr><td>F Navy Ruler</td><td>E’s layout in a navy colour scheme</td><td>The wildlife episode, where the owner wanted “E’s proportions, navy colours”</td></tr>
+<tr><td>Timeline</td><td>Layered over another template: the section list becomes “times on the top row, events on the bottom row”, and the big text on the chapter cards becomes the time</td><td>Episodes that trace how an event unfolded</td></tr>
+<tr><td>G Dynamic (eight schemes)</td><td>An overview of about 12 seconds at the start of each chapter; then the information shrinks to one side and the real footage fills the frame</td><td>Episodes centred on travel and scenery</td></tr>
+</table></div>
+<p>A few switches are chosen together with the template: <strong>mobile enlargement</strong> (must-read text enlarged to a size that is readable on a phone; see <a href="2026-11-21-mobile-en.html">(Part 7)</a>),
+<strong>black and white</strong> (source footage and images are all converted to black and white), and writing our own line under the film title in the sidebar (for episodes with our own script and pictures from several sources, so that the episode doesn’t look like an adaptation of one particular video).</p>
+
+<h2>Design goes to Claude Design, rendering to the engine</h2>
+<p>Every template is designed in Claude Design and comes back as a web page (HTML and CSS), which is filed unchanged in the templates folder.
+The engine renders, layers and composites straight from that web page, so when the design changes it can be used as soon as it comes back; the console’s preview uses the same files, so what the owner sees on his tablet is what the finished film looks like.
+The opening ident and the end card work the same way: they are one design shared across the channel, applied to every episode, and they don’t change with the template.</p>
+
+<h2>The dynamic template: a bigger picture</h2>
+<p>By the desert episode, what the owner wanted was “more room for the video”. The old templates’ sidebar was very useful, but it always took up a quarter of the frame — and in a travel episode, the pictures are the most valuable thing.
+His idea: for the first ten-odd seconds of each chapter, list the chapter name and how the chapters relate to each other, then shrink that to one side, let the real footage fill the frame, and put the captions right over the bottom of the picture.</p>
+<div class="g2">
+<figure><img src="img/g3a-overview.jpg" width="1280" height="720" loading="lazy" alt="The dynamic template’s overview: the left side lists the previous chapter, this chapter and the next chapter; on the right, footage of Death Valley"><figcaption>The first 12 seconds or so are an overview: where this chapter picks up, and where the next chapter goes.</figcaption></figure>
+<figure><img src="img/g3a-after.jpg" width="1280" height="720" loading="lazy" alt="After the overview shrinks: the picture fills the frame, a vermilion bookmark at the top left reads Chapter 1, Death Valley, and the captions sit over the bottom of the picture"><figcaption>Over 2.4 seconds it slowly shrinks into the vermilion bookmark at the top left, and then the picture fills the frame. The footage is Death Valley, shot by the owner himself.</figcaption></figure>
+</div>
+<p>The first round produced three mock-ups: a table of contents that shrinks into a vertical strip on the right, a route map that shrinks into a small label at the top left, and “previous chapter / this chapter / next chapter” shrinking into a bookmark. He chose the bookmark,
+and we extended it into five more: a row of chapter numbers along the top edge, a vertical strip that tucks itself away, bookmark + end-of-chapter preview, a vermilion vertical column, and contents + continuity. The desert episode ended up using “bookmark + end-of-chapter preview” —
+five seconds before each chapter ends, a line under the bookmark previews where the next chapter goes.</p>
+
+<h2>Pick one, keep the rest</h2>
+<p>Once a choice had been made, our habit had been to remove the options that weren’t chosen, to keep the engine clean. The next day the owner said:</p>
+<blockquote>I’d like all of them to be kept, so that in different films I can make different choices — don’t keep only the one I’ve chosen now.</blockquote>
+<p>So all eight schemes were wired into the engine. In the console, under “Settings → Screen style”, each scheme is a card: two stills, a short demo video, the comment he wrote at the time
+(“visually appealing”, “keep for the future episode”, “not consider now”), plus how many seconds the overview stays up. To add a new scheme later,
+we only add one entry each to the template web page and to the engine, and register it in the console’s catalogue; the console itself doesn’t need a new version. This also became one of the Channel Rules: <strong>choosing one doesn’t mean throwing away the others.</strong></p>
+
+<h2>What an episode’s visual scheme includes</h2>
+<p>Choosing the template is only the first step. Once it is chosen, the following are settled with it, consistent across the whole episode:</p>
+<ul>
+<li>The style of the chapter cards and how chapter numbers are written (numbers, times, or “Stop N of M” in travel episodes).</li>
+<li>The caption size and how many characters go on a line — the engine measures these from the template, and the caption line breaks follow.</li>
+<li>The clear space in diagrams and explanatory animations: the dynamic template has a bookmark at the top left and captions at the bottom, so the text and key points in an animation stay out of those two areas (see the <a href="2026-11-21-animated-diagrams-en.html">next post</a>).</li>
+<li>The chapter maps in travel episodes (see <a href="2026-11-21-chapter-maps-en.html">(Part 13)</a>).</li>
+<li>Colours: navy, the vermilion bookmark, the timeline’s accent colour.</li>
+</ul>
+<p>Looking back over these ten episodes: the second episode used Ruler, the wildlife episode switched from Modern to Navy Ruler, the episode about an event added the timeline, and the desert episode is dynamic, with bookmark + end-of-chapter preview.
+<strong>Every episode looks different, but every one of those looks was built in advance, tested on a phone, and can be chosen again.</strong></p>
+
+<h2>Not breaking the old templates</h2>
+<p>Whenever a template is added, several episodes are still using the older ones. So the new parts are written in new files, and only chapters that chose the new template go through them.
+When the navy colour scheme was added, we compared 240 combinations — four episodes, six styles, mobile enlargement, timeline — and the generated output was identical character for character; when the dynamic template was added, not one character of the old templates’ code was changed,
+and the re-rendered chapters were bit-for-bit identical. This is covered in detail in <a href="2026-11-21-bit-exact-en.html">(Part 19)</a>.</p>
+
+<p class="muted">This channel is produced and documented with AI assistance; topics, judgement and opinions are the channel owner’s own. No credentials or keys appear on this page.</p>
+<nav><a href="index-en.html">Devlog index</a><a href="2026-11-21-mobile-en.html">← Previous</a><a href="2026-11-21-animated-diagrams-en.html">Next →</a><a href="../index-en.html">Home</a></nav>
+</main></body></html>

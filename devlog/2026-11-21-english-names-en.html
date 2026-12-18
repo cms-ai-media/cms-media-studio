@@ -1,0 +1,57 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>English names: first hear how popular videos say them｜Devlog</title>
+<meta name="description" content="A cloned Chinese voice gets about four in ten English place names wrong. The channel owner set a rule: for every English name, first find a popular video and hear how locals say it. This post records how that rule became a listening workflow.">
+<link rel="stylesheet" href="../style.css"></head><body><main>
+<p class="muted">Devlog · 2026-11-21 · Part 5: English names · <a href="2026-11-21-english-names.html" lang="zh-Hant">中文</a></p>
+<h1>English names: first hear how popular videos say them</h1>
+<p class="muted">English translation (2026-12-17) of the Chinese post.</p>
+
+<p>From the start of the travel series, the narration was packed with English place names: Monterey, Mendocino, San Simeon, Tule elk…
+The channel’s voice is cloned from a Chinese reference recording; it reads Chinese steadily, but reading English it sounds like someone with a heavy accent guessing.
+In the first round for episode 6, the owner listened to 15 names, and <strong>6 were wrong</strong>.</p>
+
+<h2>First, know how it goes wrong</h2>
+<ul>
+<li><strong>All-caps words are read letter by letter.</strong> “GO” comes out as G-O, and “App”, however it is spelled, becomes A, P, P.</li>
+<li><strong>An English word at the start of a unit disappears.</strong> 「BOOM！成功了。」 (“BOOM! It worked.”) comes out as just 成功了 (“It worked.”). So the script never puts a pause directly in front of an English word.</li>
+<li><strong>Hyphens turn into pauses.</strong> To get the pronunciation right, we spelled Tule as Too-lee and Monterey as Mon-ter-ray, and the model paused at each hyphen. The owner: “The gaps drag on far too long; in English you just say it straight through.”</li>
+<li><strong>“San” almost always becomes 仙 (xiān).</strong> San Diego, San Simeon — however we spelled it in Latin letters, the result was the same. What finally made it stable was borrowing the sounds of Chinese characters — 「三迪 Aygo」 (三 sān + 迪 dí, then “Aygo”).</li>
+</ul>
+<p>One more thing makes the problem harder: <strong>speech recognition cannot hear accent or stress.</strong> For the take that read San as 仙, recognition still wrote “San Diego”;
+automatic filtering even threw out every version of Mendocino, because recognition always wrote it as the Chinese 曼德西諾. So the options cannot be filtered by recognition; they all go into the listening video.</p>
+
+<h2>The rule: listen to popular videos first</h2>
+<p>In that round the owner himself pasted links and timestamps of a few YouTube videos for us to refer to, and after listening, he made it a rule for the whole channel:</p>
+<blockquote>when it's necessary to pronounce the English title, check it from a popular YouTube video, it's the best way to learn what's the correct pronunciation.</blockquote>
+<p>Now, before each episode is voiced, the process is:</p>
+<ol>
+<li>List every English name in the narration (places, animals, people).</li>
+<li>For each, find a popular video — a travel channel, an official national park channel — in which someone says it, and note the URL and the timestamp.
+<strong>Only those few seconds of audio are taken</strong>, as a reference; they do not go into the film.</li>
+<li>Following the reference, make a few spellings (said in one breath, no hyphens), and synthesise each several times <strong>using the actual sentence from the film</strong>.</li>
+<li>Make a listening video: first the reference audio (on a brown card), then each option, every segment clearly labelled on screen with its code and spelling.</li>
+<li>The owner listens on a tablet and leaves notes as he goes; the chosen one is written into the shared English pronunciation table, together with which take it was.</li>
+</ol>
+
+<h2>Two details learned the hard way</h2>
+<p><strong>The chosen take is the take in the film.</strong> San Simeon was first chosen on a test sentence, and the sentence in the film was synthesised separately —
+same name, same spelling, but a different synthesis is a different voice, and the owner heard it wrong again. He said at the time: “We spent so much effort fixing it — why was the wrong file picked up again?”
+Since then, listening videos are always made with the film’s own sentence, the chosen recording goes into the film untouched, and nothing is synthesised again after the choice.</p>
+
+<p><strong>The time of a note is the moment he heard it right.</strong> The listening video plays one segment after another, and when the owner hears a right one he stops and writes “this one works”.
+In the first round for episode 10, we matched notes by “which card was on screen when the note was left”, and got 6 of 12 names wrong. He later explained that his notes were all based on “the moment the pronunciation is correct”.
+Matching now goes by the audio timeline: the take that finished 0 to 2 seconds before the note is the one he means; and we first confirm that the listening video’s sound and picture are in sync.</p>
+
+<h2>Don’t ask him again</h2>
+<p>For a while, after making a listening video, we would also open a few multiple-choice questions in the console: “A0 to A8 — which one?” The owner’s response was direct:
+he had already answered with his notes while listening; from text like “A3, spelling: Lesson” alone there was no way to choose, and <strong>these questions should not be left for him</strong>.
+Now pronunciation samples go only into the “For you to watch” notice, and he chooses with notes under the player; no more multiple-choice questions. This was also written into the <a href="2026-11-21-rules-en.html">Channel Rules</a>.</p>
+
+<h2>Model numbers and digits</h2>
+<p>The watch episode had a string of model numbers. The owner wanted 5600 read as 五六零零 (“five six zero zero”), not 五千六百 (“five thousand six hundred”); the letters should be light, not as if stressed.
+Model numbers read letter by letter came out mushy in many takes; in the end we found that putting the Chinese enumeration comma between the letters (「D、W、H，五六零零」) made them clear within the first few takes.
+Some words are misheard however they are spelled — 「二十 bar」 (“20 bar”), for instance, always came out sounding like 二十八 (“twenty-eight”) — so we changed the wording to 兩百公尺 (“200 metres”).</p>
+
+<p class="muted">This channel is produced and documented with AI assistance; topics, judgement and opinions are the channel owner’s own. No credentials or keys appear on this page.</p>
+<nav><a href="index-en.html">Devlog index</a><a href="2026-11-21-voice-en.html">← Previous</a><a href="2026-11-21-captions-en.html">Next →</a><a href="../index-en.html">Home</a></nav>
+</main></body></html>
