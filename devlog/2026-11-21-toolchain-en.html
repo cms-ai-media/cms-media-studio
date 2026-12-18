@@ -1,0 +1,46 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Toolchain: the models and tools behind one episode｜Devlog</title>
+<meta name="description" content="The toolchain of the CMS 中文看世界 production studio: what is used at each step, from downloading and scriptwriting to voice, checking, layout, compositing, explanatory animation, publishing and performance tracking.">
+<link rel="stylesheet" href="../style.css"></head><body><main>
+<p class="muted">Devlog · 2026-11-21 · Appendix · <a href="2026-11-21-toolchain.html" lang="zh-Hant">中文</a></p>
+<h1>Toolchain: the models and tools behind one episode</h1>
+<p class="muted">English translation (2026-12-17) of the Chinese appendix. The rest of the devlog is in Chinese.</p>
+
+<p>“CMS 中文看世界” (Seeing the World in Chinese) is a one-person YouTube channel that brings the outside world’s important topics — nature, travel, science,
+technology and human stories — to viewers in Taiwan, Hong Kong and the wider Chinese-speaking world, narrated in Mandarin. This page lists its tools in production order. Apart from the cloud services
+marked as such, everything runs on one Windows PC with a GPU at home. The AI assistant is Claude (Claude Code and the desktop app), which writes the
+code, drafts scripts, runs production and reports back.</p>
+
+<div class="tablewrap"><table>
+<tr><th>Step</th><th>What we use</th><th>Notes</th></tr>
+<tr><td>New episodes, script review, decisions</td><td>Control console: a Claude Artifact page with a shared database</td><td>Works on a tablet; every write carries a version number</td></tr>
+<tr><td>Local on-call worker</td><td>A scheduled task in the Claude desktop app</td><td>Checks for new requests every 30 minutes</td></tr>
+<tr><td>Inbox for large files</td><td>A Google Drive folder</td><td>Small files are uploaded straight to the console</td></tr>
+<tr><td>Downloading source videos</td><td>yt-dlp</td><td>For pronunciation references, only the few seconds needed</td></tr>
+<tr><td>English transcripts</td><td>The video’s own captions; faster-whisper when there are none</td><td>Every line’s timestamp is clickable in the console</td></tr>
+<tr><td>Scriptwriting</td><td>The owner’s outline or draft (sometimes via ChatGPT first) + Claude</td><td>A program builds the production script and diffs it word by word against the draft</td></tr>
+<tr><td>Narration</td><td>F5-TTS (voice cloning, local)</td><td>Reference recording of the owner’s own voice</td></tr>
+<tr><td>Pronunciation</td><td>rjieba, pypinyin, a custom dictionary of polyphonic characters, a table of English pronunciations</td><td>Shared with the sister channel</td></tr>
+<tr><td>Listening checks and caption timing</td><td>faster-whisper (small / medium)</td><td>Loudness is measured separately; recognition is never trusted on its own</td></tr>
+<tr><td>Pitch, duration, spectrum</td><td>Praat (parselmouth)</td><td>Choosing intonation, counting syllables</td></tr>
+<tr><td>Layout design</td><td>Claude Design</td><td>Delivered as HTML/CSS; the originals are never modified</td></tr>
+<tr><td>Rendering and typesetting</td><td>Headless Chrome, Playwright, the browser’s <code>Intl.Segmenter</code></td><td>The engine and the console share one typesetting script</td></tr>
+<tr><td>Diagrams and chapter maps</td><td>HTML diagrams with push-in/pull-out camera moves; NASA Worldview / GIBS satellite imagery</td><td>Public-domain imagery</td></tr>
+<tr><td>Explanatory animation</td><td>Drawn frame by frame with Python + Pillow</td><td>“Simplified illustration, not to scale”; almost every landform, science and maths animation is this kind</td></tr>
+<tr><td>Real footage</td><td>Pexels, U.S. National Park Service, NASA, Bureau of Land Management, Wikimedia Commons</td><td>Each has its own licence terms</td></tr>
+<tr><td>Bringing photos to life</td><td>LTX 2.5 video model (ComfyUI, local)</td><td>Local only, queued for the GPU with the other channel; used sparingly</td></tr>
+<tr><td>A first frame when there is no photo</td><td>Qwen-Image-Edit (local)</td><td>Generates from a blank canvas; also used to fix anachronisms</td></tr>
+<tr><td>Early generated images</td><td>Local ComfyUI</td><td>Now a last resort</td></tr>
+<tr><td>Compositing, mixing, loudness</td><td>ffmpeg</td><td>Narration −17 LUFS, original audio −18 LUFS, peaks at −1 dBTP</td></tr>
+<tr><td>Music</td><td>YouTube Audio Library, CC BY tracks</td><td>A music-library register records each licence and credit line</td></tr>
+<tr><td>Promo Shorts</td><td>Our own vertical-video engine (same voice and captions)</td><td>The cover and the opening frames are aligned letter by letter</td></tr>
+<tr><td>Uploading and publishing</td><td>YouTube Data API (private upload), YouTube Studio</td><td>“Related video” and Shorts thumbnails can only be set in Studio</td></tr>
+<tr><td>Performance tracking</td><td>YouTube Data API + YouTube Analytics API</td><td>Read-only; every run saves a new snapshot</td></tr>
+<tr><td>Verification</td><td>Our own regression re-render and comparison tools, automated console tests</td><td>Bit-for-bit comparison</td></tr>
+</table></div>
+<p>What makes the pictures move — which parts are drawn by code, which are generated by LTX, and what other tools are available — has its own page
+with demo animations: <a href="2026-11-30-animation-tools-en.html">“Where the moving pictures come from: animation and video-generation tools”</a>.</p>
+
+<p class="muted">This channel is produced and documented with AI assistance; topics, judgement and opinions are the channel owner’s own. No credentials or keys appear on this page.</p>
+<nav><a href="index.html">Devlog index (Chinese)</a><a href="2026-11-30-animation-tools-en.html">Appendix: animation tools →</a><a href="../index.html">Home</a></nav>
+</main></body></html>

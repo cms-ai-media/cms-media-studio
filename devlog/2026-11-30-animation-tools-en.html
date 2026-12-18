@@ -1,0 +1,122 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Where the moving pictures come from: animation and video-generation tools｜Devlog</title>
+<meta name="description" content="Were the Riemann Hypothesis animations and the travel series’ landform animations made with LTX? Mostly not. This page lists every tool in the studio that makes pictures move — code-drawn explanatory animation, the LTX video model, the Qwen image-editing model, and a few installed but not yet used — each with real output.">
+<link rel="stylesheet" href="../style.css"></head><body><main>
+<p class="muted">Devlog · 2026-11-30 · Appendix · <a href="2026-11-30-animation-tools.html" lang="zh-Hant">中文</a></p>
+<h1>Where the moving pictures come from: animation and video-generation tools</h1>
+<p class="muted">English translation (2026-12-17) of the Chinese appendix. The rest of the devlog is in Chinese.</p>
+
+<p>The channel owner recently asked a good question: the Riemann Hypothesis episode has a lot of animation, and so do many of the landform
+explanations in the <em>Great Mountains, Great Waters</em> travel series — were they all made with LTX? The short answer: <strong>mostly not.</strong>
+The great majority of the animation is drawn by code, frame by frame. The LTX video model handles only a handful of shots: bringing a photo to life,
+or showing an ancient scene. This page puts every tool in the studio that can make pictures move side by side, each with real output.</p>
+
+<h2>Overview</h2>
+<div class="tablewrap"><table>
+<tr><th>Tool</th><th>How it moves</th><th>Where it was used</th><th>Share</th></tr>
+<tr><td><strong>Frame-by-frame code drawing</strong><br><span class="muted">Python + Pillow, a small toolkit per episode</span></td><td>Code describes every frame; each step appears when the narration reaches it</td><td>Desert episode (8 animations), Oregon &amp; Washington (8), Fermi Paradox, Riemann Hypothesis (nearly all diagrams in the nine-chapter film and the Shorts), Super El Niño</td><td>The workhorse</td></tr>
+<tr><td><strong>HTML diagrams with camera moves</strong><br><span class="muted">Laid out as web pages, rendered in Chrome</span></td><td>Show the whole picture, push in on whatever the narration is talking about, dim the rest</td><td>Diagrams in the timeline episode, chapter maps in the travel episodes</td><td>Frequent</td></tr>
+<tr><td><strong>LTX 2.5</strong><br><span class="muted">Video model, local</span></td><td>One photo → a short video; or a first and a last photo → the frames in between</td><td>Oregon &amp; Washington (5 shots), Riemann Hypothesis (2 shots in the film, plus vertical versions in the Shorts)</td><td>A light accent</td></tr>
+<tr><td><strong>Qwen-Image-Edit</strong><br><span class="muted">Image-editing model, local</span></td><td>Does not move anything; it makes the “first frame” LTX needs</td><td>The ancient scenes in the Riemann Hypothesis episode</td><td>LTX’s first step</td></tr>
+<tr><td>Wan 2.1 image-to-video</td><td>One photo → a short video</td><td>Installed on this machine; not yet used by this channel</td><td>—</td></tr>
+<tr><td>InfiniteTalk, LongCat-Video-Avatar</td><td>A portrait + a voice track → a talking video</td><td>The sister channel’s digital presenter</td><td>—</td></tr>
+</table></div>
+<p>One thing worth saying up front: this setup has <strong>no model that turns a single line of text into a video</strong>. LTX always needs a starting
+image. When there is no photo at all, we first use the image-editing model to “generate” a first frame on a blank canvas, then hand it to LTX.</p>
+
+<h2>1. Code-drawn animation: the real workhorse</h2>
+<p>Segments that explain <em>why</em> — how Crater Lake formed, why the rain falls on one side of the mountains, where the Pacific’s warm water goes
+during El Niño, how Riemann’s zeros are found — have to be <strong>correct</strong>. So they are drawn by code: each episode has a small drawing
+toolkit that renders 1920×1080 at 30 frames per second (drawn at twice the size and scaled down, for clean edges). Every step is timed to the moment
+the narration says it, and the top-right corner says plainly “simplified illustration, not to scale”.</p>
+<div class="g2">
+<figure><img src="img/anim-tools/code-mazama.gif" width="480" height="270" loading="lazy" alt="Animation of how Crater Lake formed: a volcano erupts violently and the magma chamber beneath it empties"><figcaption>Oregon episode: how Crater Lake formed — about 7,700 years ago Mount Mazama erupted, emptying the magma chamber beneath it; the summit lost its support and collapsed, and the great pit it left became Crater Lake. (2× speed)</figcaption></figure>
+<figure><img src="img/anim-tools/code-zeta.gif" width="480" height="270" loading="lazy" alt="Animation of the Riemann zeta zeros: a point climbs the one-half line on the left; each time the result on the right passes the centre it flashes"><figcaption>Riemann Hypothesis: a point climbs the “one-half” line; each time the result passes the exact centre, that is a zero. The labels 14.13, 21.02, 25.01… are real computed values. (2.5× speed)</figcaption></figure>
+<figure><img src="img/anim-tools/code-elnino.gif" width="400" height="225" loading="lazy" alt="Super El Niño animation: on a map of the Pacific, warm water near the equator slowly spreads"><figcaption>Super El Niño: on a map of the Pacific, how the equatorial warm water spreads. (2.5× speed)</figcaption></figure>
+<figure><img src="img/anim-tools/code-doczoom.gif" width="480" height="270" loading="lazy" alt="Document push-in: a page of an English document; the camera pushes in on the key sentence, the rest dims, and a line-by-line Chinese translation appears below"><figcaption>Fermi Paradox: push in on the key sentence of an English document, dim the rest, and overlay a faithful Chinese translation line by line. (2× speed)</figcaption></figure>
+</div>
+<p>All of the Riemann Hypothesis animation — candies on a table, the 1-to-100 number grid, the sieve, factor trees, the staircase, the waves, the
+zeros — <strong>was drawn this way</strong>: about 75 clips in the nine chapters of the film, and more than a hundred including the teaser Shorts.
+The travel series’ landforms too: the salt flats, rain shadow, Antelope Canyon and Horseshoe Bend in the desert episode; the basalt coast, gorge
+waterfalls, Ice Age floods, Crater Lake and the Cascades’ rain shadow in the Oregon episode — all drawn by code, not LTX.</p>
+<p>Code drawing is <strong>precise, editable and reproducible</strong>: when the owner leaves a note on a preview saying “this jumps too fast”,
+we change a number and redraw. The cost is effort — a 20–30-second animation often takes several hundred lines of code. More detail is in the
+(Chinese) post <a href="2026-11-21-animated-diagrams.html">“Diagrams and explanatory animation we draw ourselves”</a>.</p>
+
+<h2>2. LTX: giving a photo a few more seconds of life</h2>
+<p>LTX 2.5 is an open video model; we use the 22-billion-parameter distilled version, run through ComfyUI on the GPU at home. It works in two ways:</p>
+<ul>
+<li><strong>Image to video</strong>: give it a photo and an English description, and it makes a few seconds of video — water flowing, leaves moving, the camera slowly pushing in.</li>
+<li><strong>First and last frame</strong>: give it a starting photo and an ending photo, and it fills in what happens between — two photos taken one step apart become a dolly shot.</li>
+</ul>
+<p>Output is 1280×704 at 25 frames per second, then upscaled; a 4–7-second clip takes about 3–5 minutes to compute. It also generates a sound
+track, which is mostly unusable (see below). The same GPU runs the sister channel’s digital presenter, so LTX jobs don’t start directly: they join a
+queue that waits until the GPU has room. The owner’s rule: <strong>these run locally only, never in the cloud.</strong></p>
+
+<h3>Example 1: a waterfall — failure and fix</h3>
+<p>A photo of a waterfall in a narrow gorge, for the Oregon episode. Given only the starting photo, the model decided on its own to fly the camera into
+the gorge, and invented a pool and a foreground plant; writing “locked-off camera” in the prompt made no difference. The fix was to use
+<strong>the same photo as both the first and the last frame</strong>, with a light keyframe in the middle: pinned at both ends, the framing holds,
+and only the water flows and the ferns sway.</p>
+<div class="g2">
+<figure><img src="img/anim-tools/ltx-g2-fail.gif" width="400" height="220" loading="lazy" alt="LTX failed version: the camera flies into the gorge"><figcaption>Starting photo only: the camera flies into the gorge and the scene is re-invented.</figcaption></figure>
+<figure><img src="img/anim-tools/ltx-g2-anchored.gif" width="400" height="220" loading="lazy" alt="LTX anchored version: the framing holds, only the water moves"><figcaption>Same photo at both ends: the framing holds — the rocks drift less than 5 pixels — and the water flows steadily.</figcaption></figure>
+</div>
+<figure><img src="img/anim-tools/ltx-g2-photo.jpg" width="640" height="352" loading="lazy" alt="Original photo: a waterfall in a gorge with ferns and rocks on both sides"><figcaption>The starting point: a photo the owner took on a trip. In the film, the sound was replaced with the same waterfall recorded on his own phone.</figcaption></figure>
+
+<h3>Example 2: a lake surface</h3>
+<div class="g2">
+<figure><img src="img/anim-tools/ltx-o4-photo.jpg" width="640" height="352" loading="lazy" alt="Original photo: a lakeshore, branches hanging over the water, a dock and mountains in the distance"><figcaption>The original photo.</figcaption></figure>
+<figure><img src="img/anim-tools/ltx-o4-lake.gif" width="400" height="220" loading="lazy" alt="LTX lake surface: ripples and reflections move"><figcaption>LTX: the ripples and reflections move; the camera stays still. The model’s own sound was a low hum unrelated to the lake, so the film uses lake sounds from a free-licence sound library instead.</figcaption></figure>
+</div>
+
+<h3>Example 3: an ancient scene with no photo</h3>
+<p>The Riemann Hypothesis episode tells how Eratosthenes, more than two thousand years ago, estimated the size of the Earth from the noon shadow.
+No photo of that can exist, so it takes two steps: first <strong>Qwen-Image-Edit</strong> generates a first frame on a blank canvas (a pole, a shadow,
+a hand holding a reed pen — deliberately no face), then LTX brings it to life. The film uses only the first 4 seconds.</p>
+<div class="g2">
+<figure><img src="img/anim-tools/qwen-eratosthenes-first.jpg" width="640" height="352" loading="lazy" alt="First frame generated by Qwen: a wooden pole and its shadow on an ancient stone courtyard, a hand holding a reed pen points at the shadow"><figcaption>Step 1: the starting image generated by the image-editing model on a blank canvas (about 40 seconds per image; one of three seeds).</figcaption></figure>
+<figure><img src="img/anim-tools/ltx-p012-eratosthenes.gif" width="400" height="225" loading="lazy" alt="LTX moves the hand to point at the tip of the shadow"><figcaption>Step 2: LTX moves the hand slowly to point at the tip of the shadow.</figcaption></figure>
+</div>
+
+<h3>What LTX is good at, and what it isn’t</h3>
+<ul>
+<li><strong>Good at</strong>: water, light, leaves, mist — small natural movements. After one round of trials the owner’s verdict was: “LTX is better at drawing natural scenery.”</li>
+<li><strong>Handle with care</strong>: people (their walk turns young and their hairstyle changes — see the Chinese post <a href="2026-11-21-ltx.html">“Bringing travel photos to life”</a>), animals (a leaping salmon’s body deforms), text on signs (it blurs).</li>
+<li><strong>Never</strong>: present it as what the place really looks like. AI changes the terrain, so these shots are noted in the video description, and on upload “altered or synthetic content” is honestly marked “yes”.</li>
+</ul>
+
+<h2>3. Qwen-Image-Edit: first frames, and fixing anachronisms</h2>
+<p>This model is meant for editing: give it an image and an instruction, and it changes the image accordingly. We found that if you give it a blank
+grey canvas, it generates a whole picture from the text — that is how we make a “first frame” without a text-to-image model installed. It has an
+even more important use: <strong>fixing anachronisms</strong>.</p>
+<figure><img src="img/anim-tools/qwen-1854-before-after.jpg" width="750" height="640" loading="lazy" alt="Left: the generated 1854 lecture hall, with the audience wearing top hats and a projection screen on the wall; right: after the fix, the top hats and the screen are gone"><figcaption>Riemann’s 1854 lecture in Göttingen. Left: the first generation — the gentlemen sit indoors in top hats, with a projection screen and radiators on the walls. Right: after instructing the same model to remove them — the image actually handed to LTX (the old man keeps only a small skullcap).</figcaption></figure>
+<p>Choosing scenes follows a principle too: Eratosthenes, Euclid, Gauss and Riemann lived up to two thousand years apart, so they are <strong>never
+put in the same picture</strong>. Of the four, the only “scene” with a real historical record is Riemann’s 1854 lecture — which is why it was the one we made.</p>
+
+<h2>4. Installed on this machine, but not yet used by this channel</h2>
+<ul>
+<li><strong>Wan 2.1 image-to-video</strong> (14 billion parameters, 480p): the same kind of tool as LTX, already installed. LTX is good enough for now, so we haven’t compared them.</li>
+<li><strong>InfiniteTalk</strong>: a portrait plus a voice track becomes a talking video with matching lip movements. It is the core of the digital presenter on
+the sister channel, “Taiwan Strait: Outside Perspectives”, which also ran <strong>LongCat-Video-Avatar</strong> in the cloud for comparison. That work is
+recorded in the sister channel’s (Chinese) devlog:
+<a href="https://cms-ai-media.github.io/strait-views/devlog/2026-11-14-digital-host.html">“The digital presenter”</a> and
+<a href="https://cms-ai-media.github.io/strait-views/devlog/2026-11-19-real-room.html">“A real room, an AI presenter”</a>.
+This channel’s narration is a synthetic version of the owner’s own voice and there is no on-camera presenter, so we don’t need them.</li>
+</ul>
+
+<h2>5. How we choose</h2>
+<div class="tablewrap"><table>
+<tr><th>What the shot needs</th><th>What we use</th></tr>
+<tr><td>Explaining a process, a set of data, a concept (must be correct)</td><td>Code-drawn explanatory animation</td></tr>
+<tr><td>A large diagram or a document whose details the viewer should see</td><td>HTML diagram with camera moves; document push-in with Chinese translation</td></tr>
+<tr><td>A real place we have a photo of, which should “breathe” for a few seconds</td><td>LTX, with the same photo at both ends to pin the framing</td></tr>
+<tr><td>A historical scene with no photo at all</td><td>Qwen first frame + LTX, only a few seconds, labelled as illustration</td></tr>
+<tr><td>Everything else</td><td>Find the real thing first: the owner’s own photos and videos, public-domain and free-licence footage</td></tr>
+</table></div>
+<p>The order is the channel’s attitude in one line: <strong>real pictures first; draw it ourselves where it must be correct; AI generation only as an
+accent, and always disclosed.</strong></p>
+
+<p class="muted">This channel is produced and documented with AI assistance; topics, judgement and opinions are the channel owner’s own. The demo GIFs are scaled down and sped up, so their quality is lower than the finished films.</p>
+<nav><a href="index.html">Devlog index (Chinese)</a><a href="2026-11-21-toolchain-en.html">← Appendix: toolchain</a><a href="../index.html">Home</a></nav>
+</main></body></html>
